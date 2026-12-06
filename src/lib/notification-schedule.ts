@@ -30,3 +30,14 @@ export function notificationDiagnosticLocal(date:string,time:string,timeZone:str
   const parts=notificationLocalParts(scheduledAt,timeZone);
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}[${timeZone}]`;
 }
+
+// Include the prior minute so a delayed scheduler tick or a transient retry does not
+// lose a daily reminder. Occurrence keys still refer to the original scheduled time.
+export function recentNotificationSlots(now:Date,timeZone:string){
+ const slots=new Map<string,{date:string;time:string;scheduledAt:Date}>();
+ for(const offset of [0,60000]){
+  const parts=notificationLocalParts(new Date(now.valueOf()-offset),timeZone),date=`${parts.year}-${parts.month}-${parts.day}`,time=`${parts.hour}:${parts.minute}`,scheduledAt=scheduledNotification({date,time,timeZone});
+  if(notificationIsDue(now,scheduledAt))slots.set(`${date}:${time}`,{date,time,scheduledAt});
+ }
+ return [...slots.values()];
+}
