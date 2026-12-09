@@ -264,7 +264,7 @@ export function ModuleWorkspace({ initialVehicleId, module, summary, water, vehi
   const vehicleCosts=useMemo(()=>vehicleMonthCosts({month:vehicleMonth,fuel:allFuel.filter(row=>row.vehicleId===vehicleId),policies:allPolicies.filter(row=>row.vehicleId===vehicleId),reminders:allReminders.filter(row=>row.vehicleId===vehicleId),expenses:allExpenses.filter(row=>row.vehicleId===vehicleId)}),[vehicleMonth,vehicleId,allFuel,allPolicies,allReminders,allExpenses]);
   const [nutritionDraft,setNutritionDraft]=useState<Record<string,string|number|null>|null>(null);
   const [waterHistoryDate,setWaterHistoryDate]=useState(summary.today);
-  useEffect(() => { setReady(true); const refresh = () => router.refresh(); window.addEventListener('focus', refresh); return () => window.removeEventListener('focus', refresh); }, [router]);
+  useEffect(() => { setReady(true); }, []);
   useEffect(()=>setDisplayWaterMl(summary.waterMl),[summary.waterMl]);
   useEffect(()=>setWaterHistoryDate(summary.today),[summary.today]);
 

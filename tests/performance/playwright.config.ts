@@ -1,0 +1,1 @@
+import {defineConfig} from '@playwright/test';import 'dotenv/config';export default defineConfig({testDir:'.',testMatch:'transitions.spec.ts',workers:1,timeout:360000,outputDir:'../../test-results/performance',use:{baseURL:'http://localhost:3000',channel:'msedge',trace:'retain-on-failure'},reporter:'list'});

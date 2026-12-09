@@ -9,11 +9,12 @@ import { NutritionWorkspace } from '@/components/nutrition-workspace';
 export default async function ModulePage({ params,searchParams }: { params: Promise<{ module: string }>;searchParams:Promise<{vehicle?:string}> }) {
   const module = (await params).module;
   if(module==='vehicle')redirect('/car');
+  if(['overview','dashboard'].includes(module))redirect('/tasks');
   if (module !== 'water' && module !== 'car' && module !== 'nutrition') notFound();
   const user = await requireUser();
-  const summary = await moduleData(user.id, user.settings?.timezone ?? 'Asia/Jerusalem');
+  const summaryPromise = moduleData(user.id, user.settings?.timezone ?? 'Asia/Jerusalem', module);
   if(module==='nutrition'){
-    const [entries,foods,preferences]=await Promise.all([
+    const [summary,entries,foods,preferences]=await Promise.all([summaryPromise,
       db.nutritionEntry.findMany({where:{userId:user.id},orderBy:[{date:'desc'},{createdAt:'desc'}],take:1000}),
       db.userFood.findMany({where:{userId:user.id},orderBy:{updatedAt:'desc'},take:500}),
       db.foodPreference.findMany({where:{userId:user.id},take:500})
@@ -21,11 +22,10 @@ export default async function ModulePage({ params,searchParams }: { params: Prom
     const preferenceMap=new Map(preferences.map(item=>[item.foodKey,item]));
     return <NutritionWorkspace today={summary.today} entries={entries.map(row=>({id:row.id,name:row.name,meal:row.meal,date:row.date.toISOString().slice(0,10),calories:row.calories,proteinG:Number(row.proteinG),carbsG:Number(row.carbsG),fatG:Number(row.fatG),quantity:Number(row.quantity),unit:row.unit,barcode:row.barcode,foodKey:row.foodKey,source:row.source}))} settings={{calorieGoal:summary.settings?.calorieGoal??null,proteinGoalG:summary.settings?.proteinGoalG??null,nutritionGoalMode:summary.settings?.nutritionGoalMode??'auto',age:summary.settings?.age??null,sex:summary.settings?.sex??null,heightCm:summary.settings?.heightCm??null,weightKg:Number(summary.settings?.weightKg??0)||null,weeklyWorkouts:summary.settings?.weeklyWorkouts??null,weightGoal:summary.settings?.weightGoal??null,creatineReminderEnabled:summary.settings?.creatineReminderEnabled??false,creatineReminderTime:summary.settings?.creatineReminderTime??'09:00'}} personalFoods={foods.map(food=>{const preference=preferenceMap.get(`user:${food.id}`);return{rawId:food.id,id:`user:${food.id}`,name:food.name,brand:food.brand,barcode:food.barcode,servingName:preference?.lastServingName??food.servingName,servingGrams:Number(preference?.lastServingGrams??food.servingGrams),lastQuantity:Number(preference?.lastQuantity??0)||null,lastUnit:(preference?.lastUnit==='servings'?'servings':preference?.lastUnit==='grams'?'grams':null) as 'grams'|'servings'|null,calories:food.caloriesPer100,proteinG:Number(food.proteinPer100G),carbsG:Number(food.carbsPer100G),fatG:Number(food.fatPer100G),source:'המאגר האישי שלי'};})}/>;
   }
-  const [water, vehicles, fuel, nutrition, policies, reminders, expenses, fuelPrice] = await Promise.all([
+  const [summary, water, vehicles, fuel, policies, reminders, expenses, fuelPrice] = await Promise.all([summaryPromise,
     module === 'water' ? db.waterEntry.findMany({ where: { userId: user.id }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 2000 }) : [],
     module === 'car' ? db.vehicle.findMany({ where: { userId: user.id }, orderBy: [{isPrimary:'desc'},{createdAt:'asc'}] }) : [],
     module === 'car' ? db.fuelEntry.findMany({ where: { userId: user.id }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }] }) : [],
-    [],
     module === 'car' ? db.vehiclePolicy.findMany({ where: { userId: user.id }, orderBy: { endDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleReminder.findMany({ where: { userId: user.id }, orderBy: { dueDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleExpense.findMany({ where: { userId: user.id }, orderBy: [{ date:'desc' },{ createdAt:'desc' }] }) : [],

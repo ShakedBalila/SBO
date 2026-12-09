@@ -13,12 +13,13 @@ export async function POST(request:Request){try{
   z.object({action:z.literal('order'),target:z.enum(['dashboardOrder','navigationOrder']),order:z.array(moduleId).length(6)}).strict(),
   z.object({action:z.literal('onboarding'),modules:z.array(moduleId).max(6)}).strict()
  ]).parse(await jsonBody(request));
+ if(input.action==='visibility'&&input.module==='tasks'&&!input.enabled)throw new HttpError(400,'משימות הוא מודול קבוע ולא ניתן להסתיר אותו.');
  await db.$transaction(async tx=>{
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
   const reminders=await reminderRows(user.id,tx);
   const settings=await tx.userSettings.findUnique({where:{userId:user.id}});
   if(input.action==='order'){if(new Set(input.order).size!==moduleIds.length)throw new HttpError(400,'כל מודול צריך להופיע פעם אחת.');await tx.userSettings.upsert({where:{userId:user.id},create:{userId:user.id,[input.target]:input.order},update:{[input.target]:input.order}});return;}
-  if(input.action==='onboarding'){if(settings?.onboardingStatus==='complete')throw new HttpError(409,'ההיכרות כבר הושלמה. אפשר לערוך במנהל המודולים.');const data={enabledModules:[...new Set(input.modules)],modulePreferencesInitialized:true,onboardingStatus:'complete'};await tx.userSettings.upsert({where:{userId:user.id},create:{userId:user.id,...data},update:data});return;}
+  if(input.action==='onboarding'){if(settings?.onboardingStatus==='complete')throw new HttpError(409,'ההיכרות כבר הושלמה. אפשר לערוך במנהל המודולים.');const data={enabledModules:[...new Set(['tasks',...input.modules])],modulePreferencesInitialized:true,onboardingStatus:'complete'};await tx.userSettings.upsert({where:{userId:user.id},create:{userId:user.id,...data},update:data});return;}
   const active=visibleModules(settings),relevant=reminders.rows.filter(r=>r.module===input.module),paused=settings?.pausedModules??[];
   if(!input.enabled&&relevant.some(r=>r.enabled)&&!['keep','pause'].includes(input.reminders??''))throw new HttpError(409,'יש לבחור אם לשמור או להשהות את התזכורות.');
   if(input.enabled&&relevant.some(r=>r.pausedByHide)&&!['resume','leave'].includes(input.reminders??''))throw new HttpError(409,'יש לבחור אם להחזיר את התזכורות שהושהו.');

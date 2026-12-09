@@ -40,7 +40,7 @@ export async function POST(request: Request, context: { params: Promise<{ action
         const invite=await tx.invitation.updateMany({where:{id:verification.invitationId,email:input.email,usedAt:null,revokedAt:null,expiresAt:{gt:new Date()}},data:{usedAt:new Date()}});
         if(!invite.count)throw new HttpError(409,'ההזמנה אינה פעילה. יש לבקש הזמנה חדשה.');
         const used=await tx.accountToken.updateMany({where:{id:verification.id,usedAt:null},data:{usedAt:new Date()}});if(!used.count)throw new HttpError(409,'האימות כבר נוצל.');
-        return tx.user.create({data:{email:input.email,name:input.name!,passwordHash,emailVerifiedAt:new Date(),settings:{create:{onboardingStatus:'pending',modulePreferencesInitialized:true,enabledModules:[]}}}});
+        return tx.user.create({data:{email:input.email,name:input.name!,passwordHash,emailVerifiedAt:new Date(),settings:{create:{onboardingStatus:'pending',modulePreferencesInitialized:true,enabledModules:['tasks']}}}});
       });
     } else {
       // Perform a password derivation even when the account does not exist.
@@ -50,7 +50,7 @@ export async function POST(request: Request, context: { params: Promise<{ action
     if(user!.status!=='active')throw new HttpError(403,user!.status==='pending_deletion'?'החשבון בתהליך מחיקה. אפשר לבטל בתוך 30 יום במסך שחזור החשבון.':'החשבון אינו פעיל.');
     await createSession(user!.id,request.headers.get('user-agent')??'');
     await audit({userId:user!.id,action:action==='register'?'ACCOUNT_REGISTERED':'LOGIN_SUCCESS',entityType:'ACCOUNT'});
-    if (isForm) return NextResponse.redirect(new URL('/', trustedOrigin), 303);
+    if (isForm) return NextResponse.redirect(new URL('/tasks', trustedOrigin), 303);
     return NextResponse.json({ ok: true });
   } catch (error) {
     const response = apiError(error);

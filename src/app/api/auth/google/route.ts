@@ -47,12 +47,12 @@ export async function GET(request:Request){try{
    if(!invite||invite.email!==email||invite.usedAt||invite.revokedAt||invite.expiresAt<=new Date())throw new HttpError(403,'חשבון Google אינו תואם להזמנה פעילה.');
    if(await tx.user.findUnique({where:{email}}))throw new HttpError(409,'החשבון כבר קיים. יש להתחבר בשיטה הקיימת ולקשר Google בהגדרות.');
    const used=await tx.invitation.updateMany({where:{id:invite.id,usedAt:null,revokedAt:null,expiresAt:{gt:new Date()}},data:{usedAt:new Date()}});if(!used.count)throw new HttpError(409,'ההזמנה כבר נוצלה.');
-   return (await tx.user.create({data:{email,name:typeof payload.name==='string'?payload.name.slice(0,100):email.split('@')[0],passwordHash:'',emailVerifiedAt:new Date(),identities:{create:{provider:'google',subject}},settings:{create:{onboardingStatus:'pending',modulePreferencesInitialized:true,enabledModules:[]}}}})).id;
+   return (await tx.user.create({data:{email,name:typeof payload.name==='string'?payload.name.slice(0,100):email.split('@')[0],passwordHash:'',emailVerifiedAt:new Date(),identities:{create:{provider:'google',subject}},settings:{create:{onboardingStatus:'pending',modulePreferencesInitialized:true,enabledModules:['tasks']}}}})).id;
   });await audit({userId,action:'ACCOUNT_REGISTERED'});
  }else{
   const identity=await db.accountIdentity.findUnique({where:{provider_subject:{provider:'google',subject}},include:{user:true}});
   if(identity?.user.status==='pending_deletion'&&identity.user.deletionRequestedAt&&Date.now()-identity.user.deletionRequestedAt.valueOf()<30*86400000){const proof=secretToken();await db.accountToken.create({data:{userId:identity.userId,email:identity.user.email,purpose:'recover',tokenHash:tokenHash(proof),expiresAt:new Date(Date.now()+5*60000)}});return NextResponse.redirect(`${appOrigin()}/account-action#recover=${proof}`);}
   if(!identity||identity.user.status!=='active')throw new HttpError(403,'Google אינו מקושר לחשבון פעיל. אפשר להתחבר עם הסיסמה או לקבל הזמנה.');userId=identity.userId;
  }
- await createSession(userId,request.headers.get('user-agent')??'');return NextResponse.redirect(`${appOrigin()}/`);
+ await createSession(userId,request.headers.get('user-agent')??'');return NextResponse.redirect(`${appOrigin()}/tasks`);
 }catch(error){const message=error instanceof HttpError?error.message:'לא ניתן להשלים את הכניסה דרך Google.';return NextResponse.redirect(`${appOrigin()}/login?error=${encodeURIComponent(message)}`);}}

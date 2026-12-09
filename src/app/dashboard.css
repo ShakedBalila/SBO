@@ -19,7 +19,7 @@
 .overview-car-name{font-size:1.0625rem}.overview-car-cost{font-size:1.75rem}.dashboard-settings-links{display:grid;gap:10px;margin-top:18px}.dashboard-settings-links a{padding:14px;border:1px solid var(--line);border-radius:10px}.dashboard-settings-modal p{line-height:1.7}
 .bottom-nav a.active,.nav-link.active{color:#f8d68d!important}.bottom-nav .active svg{filter:drop-shadow(0 0 5px #d2a45988)}.bottom-nav .active:after{content:'';position:absolute;bottom:0;width:30px;height:3px;background:#f2ce85;border-radius:3px}.bottom-nav a{position:relative}.bottom-nav{border-top-color:#8e6b3c!important;background:#050e16f5!important}
 /* One viewport-anchored loading scene across every route. */
-.sbo-loading{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0a2535,#02090f 65%);animation:sbo-loader-enter .16s .18s both;pointer-events:none}
+.sbo-loading{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0a2535,#02090f 65%);animation:none;pointer-events:none}
 .sbo-loading-scene{position:relative;width:min(330px,85vw);height:210px;perspective:650px;isolation:isolate}
 .sbo-loading-logo{position:absolute;inset:65px 0 auto;text-align:center;font-size:5.5rem;line-height:1;z-index:2}
 .sbo-orbit-track{position:absolute;inset:42px 0;border:1px solid #dcb16b55;border-radius:50%;transform:rotate(-14deg);box-shadow:0 0 15px #e5b85a15}
@@ -54,7 +54,7 @@
 @media(max-width:1194px){.workspace:has(.dashboard-redesign){top:env(safe-area-inset-top,0px)!important}.dashboard-masthead{min-height:0}}
 @media(max-width:1194px){.workspace:has(.dashboard-redesign){bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;height:auto!important}}
 @media(max-width:430px){.overview-card,.overview-content{min-height:140px}.overview-content{gap:5px;padding-block:10px}.overview-car-cost{font-size:1.5rem}}
-.sbo-loading{animation:none;opacity:0;transition:opacity .14s ease}.sbo-loading.is-visible{opacity:1}
+.sbo-loading{animation:none;opacity:1;transition:none}
 @media(prefers-reduced-motion:reduce){.sbo-loading{transition:none}}
 /* Avoid native WebKit select painting clipping the label inside fixed-height controls. */
 .modal select{appearance:none;-webkit-appearance:none;background:#09283c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23a0bfd1' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat 10px center;padding:0 12px 0 30px;line-height:normal}

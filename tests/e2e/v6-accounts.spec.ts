@@ -21,8 +21,8 @@ test('V6 invitations, isolation, visibility, archives, sessions and account life
   expect((await admin.post('/api/admin/revoke-invite',{headers,data:{id:invite.id}})).ok()).toBeTruthy();expect((await newUser.post('/api/invitation',{headers,data:{token:raw,action:'inspect'}})).status()).toBe(400);
   const proof=await verifiedInvitation(emails[3]);expect((await newUser.post('/api/auth/register',{headers,data:{email:`wrong-${stamp}@example.test`,password,name:'wrong',verificationToken:proof.token}})).status()).toBe(403);
   const concurrent=await Promise.all([1,2].map(()=>newUser.post('/api/auth/register',{headers,data:{email:emails[3],password,name:'new',verificationToken:proof.token}})));expect(concurrent.filter(r=>r.ok())).toHaveLength(1);
-  expect((await newUser.post('/api/module-preferences',{headers,data:{action:'onboarding',modules:[]}})).ok()).toBeTruthy();expect((await (await newUser.get('/api/module-preferences')).json()).enabled).toEqual([]);
-  const page=await contexts[3].newPage();await page.goto('/');await expect(page.getByRole('heading',{name:'בוחרים במה להתחיל'})).toBeVisible();await page.close();
+  expect((await newUser.post('/api/module-preferences',{headers,data:{action:'onboarding',modules:[]}})).ok()).toBeTruthy();expect((await (await newUser.get('/api/module-preferences')).json()).enabled).toEqual(['tasks']);
+  const page=await contexts[3].newPage();await page.goto('/');await expect(page.getByRole('heading',{name:'ניהול זמן ומשימות'})).toBeVisible();await page.close();
   expect((await a.post('/api/modules/water-reminders',{headers,data:{enabled:true,startTime:'08:00',endTime:'16:00',intervalMinutes:60}})).ok()).toBeTruthy();
   expect((await a.post('/api/module-preferences',{headers,data:{action:'visibility',module:'water',enabled:false}})).status()).toBe(409);
   expect((await a.post('/api/module-preferences',{headers,data:{action:'visibility',module:'water',enabled:false,reminders:'pause'}})).ok()).toBeTruthy();let reminders=await (await a.get('/api/reminder-controls')).json();expect(reminders.rows.find((r:any)=>r.source==='water')).toMatchObject({enabled:false,pausedByHide:true});

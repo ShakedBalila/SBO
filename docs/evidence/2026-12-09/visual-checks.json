@@ -1,0 +1,77 @@
+[
+  {
+    "width": 320,
+    "square": {
+      "x": 261,
+      "y": 353.546875,
+      "width": 36,
+      "height": 36
+    },
+    "border": "1px solid rgb(138, 107, 22)",
+    "background": "rgb(0, 0, 0)",
+    "fit": "contain",
+    "contained": true,
+    "rightOfPhoto": true,
+    "naturalWidth": 2047
+  },
+  {
+    "width": 375,
+    "square": {
+      "x": 316,
+      "y": 351.296875,
+      "width": 36,
+      "height": 36
+    },
+    "border": "1px solid rgb(138, 107, 22)",
+    "background": "rgb(0, 0, 0)",
+    "fit": "contain",
+    "contained": true,
+    "rightOfPhoto": true,
+    "naturalWidth": 2047
+  },
+  {
+    "width": 390,
+    "square": {
+      "x": 331,
+      "y": 351.296875,
+      "width": 36,
+      "height": 36
+    },
+    "border": "1px solid rgb(138, 107, 22)",
+    "background": "rgb(0, 0, 0)",
+    "fit": "contain",
+    "contained": true,
+    "rightOfPhoto": true,
+    "naturalWidth": 2047
+  },
+  {
+    "width": 430,
+    "square": {
+      "x": 371,
+      "y": 351.296875,
+      "width": 36,
+      "height": 36
+    },
+    "border": "1px solid rgb(138, 107, 22)",
+    "background": "rgb(0, 0, 0)",
+    "fit": "contain",
+    "contained": true,
+    "rightOfPhoto": true,
+    "naturalWidth": 2047
+  },
+  {
+    "width": 1440,
+    "square": {
+      "x": 1141,
+      "y": 319.296875,
+      "width": 36,
+      "height": 36
+    },
+    "border": "1px solid rgb(138, 107, 22)",
+    "background": "rgb(0, 0, 0)",
+    "fit": "contain",
+    "contained": true,
+    "rightOfPhoto": true,
+    "naturalWidth": 2047
+  }
+]

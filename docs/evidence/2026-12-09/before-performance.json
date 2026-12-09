@@ -1,0 +1,818 @@
+{
+  "phase": "before",
+  "conditions": {
+    "browser": "Microsoft Edge",
+    "cpuSlowdown": 2,
+    "latencyMs": 80,
+    "downloadBytesPerSec": 1500000,
+    "uploadBytesPerSec": 750000,
+    "server": "optimized local Next production",
+    "cache": "primed server data cache; standard Next dynamic-route client behavior"
+  },
+  "runs": [
+    {
+      "width": 390,
+      "samples": [
+        {
+          "round": 0,
+          "direction": "Tasks → Vehicle",
+          "ms": 462.20000000018626,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 0,
+          "direction": "Vehicle → Tasks",
+          "ms": 534.7999999998137,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "direction": "Tasks → Vehicle",
+          "ms": 532.6000000005588,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "direction": "Vehicle → Tasks",
+          "ms": 970.5999999996275,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "direction": "Tasks → Vehicle",
+          "ms": 446.5,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "direction": "Vehicle → Tasks",
+          "ms": 951.9000000003725,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "direction": "Tasks → Vehicle",
+          "ms": 488.1000000005588,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "direction": "Vehicle → Tasks",
+          "ms": 1018.7000000001863,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "direction": "Tasks → Vehicle",
+          "ms": 462.70000000018626,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "direction": "Vehicle → Tasks",
+          "ms": 377,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/water",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/nutrition",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/notifications",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "direction": "Tasks → Vehicle",
+          "ms": 495.29999999981374,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "direction": "Vehicle → Tasks",
+          "ms": 527.2999999998137,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        }
+      ],
+      "Tasks → Vehicle": {
+        "medianMs": 475,
+        "minMs": 447,
+        "maxMs": 533,
+        "samples": [
+          447,
+          462,
+          463,
+          488,
+          495,
+          533
+        ]
+      },
+      "Vehicle → Tasks": {
+        "medianMs": 743,
+        "minMs": 377,
+        "maxMs": 1019,
+        "samples": [
+          377,
+          527,
+          535,
+          952,
+          971,
+          1019
+        ]
+      },
+      "photo": "/mazda-3-black.png",
+      "logo": {
+        "width": 36,
+        "height": 36,
+        "border": "1px solid rgb(138, 107, 22)",
+        "bg": "rgb(17, 19, 24)",
+        "contained": false
+      }
+    },
+    {
+      "width": 1440,
+      "samples": [
+        {
+          "round": 0,
+          "direction": "Tasks → Vehicle",
+          "ms": 519.1000000005588,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 0,
+          "direction": "Vehicle → Tasks",
+          "ms": 548.0999999996275,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "direction": "Tasks → Vehicle",
+          "ms": 465.59999999962747,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "direction": "Vehicle → Tasks",
+          "ms": 938.9000000003725,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "direction": "Tasks → Vehicle",
+          "ms": 419.79999999981374,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "direction": "Vehicle → Tasks",
+          "ms": 478.8999999994412,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "direction": "Tasks → Vehicle",
+          "ms": 932.2000000001863,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "direction": "Vehicle → Tasks",
+          "ms": 552.1000000005588,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "direction": "Tasks → Vehicle",
+          "ms": 419.79999999981374,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "direction": "Vehicle → Tasks",
+          "ms": 957.5999999996275,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/water",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/nutrition",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/workouts",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/work",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/settings",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/data",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/notifications",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            },
+            {
+              "path": "/help",
+              "rsc": true,
+              "prefetch": true,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "direction": "Tasks → Vehicle",
+          "ms": 458.69999999925494,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/car",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "direction": "Vehicle → Tasks",
+          "ms": 483,
+          "maxLoaders": 1,
+          "requests": [
+            {
+              "path": "/tasks",
+              "rsc": true,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/reminder-controls",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            },
+            {
+              "path": "/api/calendar/holidays",
+              "rsc": false,
+              "prefetch": false,
+              "method": "GET"
+            }
+          ]
+        }
+      ],
+      "Tasks → Vehicle": {
+        "medianMs": 462,
+        "minMs": 420,
+        "maxMs": 932,
+        "samples": [
+          420,
+          420,
+          459,
+          466,
+          519,
+          932
+        ]
+      },
+      "Vehicle → Tasks": {
+        "medianMs": 550,
+        "minMs": 479,
+        "maxMs": 958,
+        "samples": [
+          479,
+          483,
+          548,
+          552,
+          939,
+          958
+        ]
+      },
+      "photo": "/mazda-3-black.png",
+      "logo": {
+        "width": 36,
+        "height": 36,
+        "border": "1px solid rgb(138, 107, 22)",
+        "bg": "rgb(17, 19, 24)",
+        "contained": false
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CarFront } from "lucide-react";
 
 const brands: Array<[string[], string]> = [
@@ -24,10 +24,19 @@ export function vehicleBrandDomain(name: string) {
 }
 
 export function VehicleBrandLogo({ name }: { name: string }) {
-  const [loaded, setLoaded] = useState(false),[failed,setFailed]=useState(false);
   const domain = vehicleBrandDomain(name);
+  // Reset loading/error state when the selected manufacturer changes.
+  return <BrandImage key={domain??'unknown'} domain={domain} name={name}/>;
+}
+
+function BrandImage({domain,name}:{domain:string|null;name:string}) {
+  const [loaded, setLoaded] = useState(false),[failed,setFailed]=useState(false);
+  const image=useRef<HTMLImageElement>(null);
+  // Cached images can finish before hydration attaches the load listener.
+  useEffect(()=>{const img=image.current;if(img?.complete){if(img.naturalWidth>0)setLoaded(true);else setFailed(true);}},[]);
   const wordmark=domain?.split('.')[0].toUpperCase();
-  return <span className={`vehicle-logo ${!loaded?'fallback':''}`}>{wordmark?<span className="vehicle-logo-word">{wordmark}</span>:<CarFront aria-hidden="true"/>}{domain&&!failed&&<img className={loaded?'loaded':''} src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`} alt={`סמל ${name}`} onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>}</span>;
+  const source=domain==='mazda.com'?'/brands/mazda-emblem.png':`https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+  return <span aria-label={`יצרן: ${name||'לא ידוע'}`} className={`vehicle-logo ${!loaded?'fallback':''}`}>{!loaded&&(wordmark?<span className="vehicle-logo-word">{wordmark}</span>:<CarFront aria-hidden="true"/>)}{domain&&!failed&&<img ref={image} className={loaded?'loaded':''} src={source} alt={`סמל ${name}`} onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>}</span>;
 }
 
 export function VehicleVisual({name}:{name:string}){

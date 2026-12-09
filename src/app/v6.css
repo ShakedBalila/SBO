@@ -41,7 +41,7 @@ html[data-text-scale="200"] .settings-category-list{grid-template-columns:minmax
 .car-workspace .vehicle-visual{display:grid;grid-template-columns:minmax(0,1fr) 36px;direction:ltr;gap:8px;align-items:center;overflow:visible}
 .car-workspace .vehicle-visual-media{height:100%;min-width:0;overflow:hidden;border-radius:10px;display:grid;place-items:center}
 .car-workspace .vehicle-visual-media>img{width:100%;height:100%;object-fit:cover;object-position:36% 55%}
-.car-workspace .vehicle-visual .vehicle-logo{position:static;inset:auto;margin:0;width:36px;height:36px;min-width:36px;padding:6px;grid-column:2;grid-row:1}
+.car-workspace .vehicle-visual .vehicle-logo{position:relative;overflow:hidden;background:#000;inset:auto;margin:0;width:36px;height:36px;min-width:36px;padding:6px;grid-column:2;grid-row:1}
 .car-workspace .vehicle-visual-media{grid-column:1;grid-row:1}
 @media(max-width:430px){.dashboard-home.dashboard-redesign .today-counts{gap:3px}.dashboard-home.dashboard-redesign .today-counts strong{font-size:1.375rem}.dashboard-home.dashboard-redesign .work-overview-values>strong{font-size:1.25rem}.dashboard-home.dashboard-redesign .nutrition-overview-gauges{gap:4px}.dashboard-home.dashboard-redesign .dashboard-ring{width:32px;height:32px}.dashboard-home.dashboard-redesign .dashboard-ring strong{font-size:.75rem}.dashboard-home.dashboard-redesign .dashboard-gauge{min-width:0}}
 
@@ -163,3 +163,6 @@ html[data-text-scale="150"] .bottom-nav span,html[data-text-scale="200"] .bottom
  .notification-checks{gap:8px}.notification-checks>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;min-height:44px;text-align:start}
  .notification-checks dt{margin:0;font-size:.875rem}.notification-checks dd{max-width:62%;font-size:.875rem;text-align:end}
 }
+
+/* Emblem stays inside its existing manufacturer square, never over the photograph. */
+.car-workspace .vehicle-visual .vehicle-logo img{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;object-position:center}
