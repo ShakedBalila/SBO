@@ -95,3 +95,11 @@ No approved design substitution was needed. No paid provider was added. Real iPh
 - `tests/e2e/dec09-focused-update.spec.ts`
 - `tests/performance/playwright.config.ts` and `transitions.spec.ts`
 - This report and the screenshots/measurement evidence under `docs/evidence/2026-12-09/`.
+
+## Production release verification
+
+The implementation commit `3e1f91a5580c0e90ae11ad3a4e637934ed4c8c5e` was pushed to the existing `main` and `release/dashboard-mobile` branches. GitHub reported Vercel deployment success for [the release](https://vercel.com/shakedbalila/sbo/6S22TuYiLYZUL7BHhGEHXvpw89Pj).
+
+Read-only checks against [the live site](https://sbo-pi.vercel.app) confirmed HTTP 200 for login, the new emblem and manifest; the manifest starts at `/tasks`, deployed emblem bytes match this release, the vehicle photo bytes remain identical, the square positioning CSS is present, and the former loading-delay CSS is absent. [Recorded production evidence](evidence/2026-12-09/production-verification.json).
+
+Direct Vercel API inspection returned a team-scope 403, so deployment status was verified through GitHub and live assets. Authenticated production screens and production user data were not accessed or changed. Browser screenshots and detailed behavior tests used the local production build.

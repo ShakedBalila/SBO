@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-09T09:58:35.839Z",
+  "url": "https://sbo-pi.vercel.app",
+  "commit": "3e1f91a5580c0e90ae11ad3a4e637934ed4c8c5e",
+  "manifestStatus": 200,
+  "startUrl": "/tasks",
+  "loginStatus": 200,
+  "emblemStatus": 200,
+  "emblemMatchesRelease": true,
+  "vehiclePhotoPreserved": true,
+  "squarePositioningPresent": true,
+  "noLoaderDelay": true,
+  "githubVercelStatus": "success",
+  "deploymentDashboard": "https://vercel.com/shakedbalila/sbo/6S22TuYiLYZUL7BHhGEHXvpw89Pj",
+  "directVercelApi": "403: team-scoped access unavailable; release verified through GitHub deployment status and public asset checks"
+}
