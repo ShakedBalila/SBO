@@ -16,6 +16,7 @@ import "./security-responsive.css";
 import "./workouts.css";
 import "./v5.css";
 import "./v6.css";
+import "./monochrome.css";
 import { PwaRegister } from '@/components/pwa-register';
 export const metadata: Metadata = {
   title: "SBO · סביבת העבודה שלך",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "SBO", statusBarStyle: "black-translucent" },
 };
-export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#031522"};
+export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#080808"};
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="he" dir="rtl"><body><PwaRegister/>{children}</body></html>;
 }

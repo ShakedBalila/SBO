@@ -1,0 +1,98 @@
+:root {
+  --background:#080808; --surface:#141414; --surface-raised:#232323;
+  --ink:#fafafa; --muted:#bcbcbc; --line:#414141;
+  --gold:#f7f7f7; --gold-pressed:#dedede; --gold-soft:#ffffff12;
+  --blue:#ddd; --water:#bdbdbd; --wine:#813a40; --rose:#e8a6a8;
+}
+html body { background:var(--background); color:var(--ink); }
+body :is(.sidebar,.mobile-header,.bottom-nav,.mobile-drawer,.modal) {
+  background:var(--surface)!important; border-color:var(--line)!important;
+}
+body .brand,body .mobile-header .brand {color:var(--ink);text-shadow:none}
+body :is(.bottom-nav,.sidebar) a.active {color:var(--ink);background:var(--surface-raised);border-color:var(--line)}
+body .bottom-nav a.active svg,body .sidebar a.active svg {color:var(--rose)}
+body .bottom-nav a.active::after,.sidebar .nav-dot {background:var(--wine)}
+body .mobile-drawer nav a,.workspace .eyebrow {color:var(--ink)}
+body :is(.workspace,.modal,.auth-card) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea,.search-field,.israeli-date-picker) {
+  background-color:#191919; color:var(--ink); border-color:var(--line)
+}
+body :focus-visible {outline-color:var(--rose)}
+body .workspace :is(.journal-panel,.goals-panel,.quick-water,.water-reminders,.food-bank,.scanner-panel,.cost-chart,.alerts-panel,.utility-card,.task-panel,.calendar-panel,.module-stats>div,.module-stats>section,.task-stats>div,.water-dashboard-card,.vehicle-context-panel,.fuel-price-card,.nutrition-summary>div,.creatine-card,.notification-list>a,.personal-food-cards article) {
+  background:var(--surface)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+body .workspace :is(.task-tabs button,.record-detail-grid>span,.bulk-actions,.push-toggle,.water-reminder-toggle,.journal-row,.goal-actions,.entry-macros span) {
+  background:var(--surface-raised)!important;color:var(--ink)!important;border-color:var(--line)!important
+}
+body .workspace .task-tabs button.selected {border-color:var(--ink)!important}
+body .workspace :is(.button.secondary,.button.ghost),body .modal .button.secondary {
+  background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);box-shadow:none
+}
+body .workspace .button.primary, body .modal .button.primary,body .auth-submit {
+  background:var(--ink);color:#111;border:1px solid var(--ink);box-shadow:none
+}
+body .workspace .button.primary:hover,body .modal .button.primary:hover {background:var(--gold-pressed)}
+body .tasks-workspace {max-width:1120px;margin-inline:auto}
+body .tasks-workspace .compact-heading {text-align:start;padding-block:12px;margin:0}
+body .tasks-workspace .compact-heading h1 {font-size:clamp(1.75rem,4vw,2.5rem);text-align:start}
+body .tasks-workspace .time-primary-actions {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:32rem;margin:6px 0 14px;gap:8px
+}
+body .tasks-workspace .calendar-panel {margin:0 0 18px;padding:clamp(10px,2vw,20px);border-radius:12px}
+.tasks-workspace .calendar-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tasks-workspace .calendar-actions {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tasks-workspace .calendar-actions strong {min-width:0}
+.month-matrix {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.month-matrix>span {color:var(--muted);font-size:.875rem;padding-block:4px}
+.month-matrix button {display:grid;justify-content:center;align-content:center;justify-items:center;gap:2px;min-height:44px;color:var(--ink);background:transparent;border:0;font-size:1rem;font-variant-numeric:tabular-nums}
+.month-matrix button span {display:grid;place-items:center;min-width:2rem;height:2rem;border:1px solid transparent;border-radius:50%}
+.month-matrix [aria-current=date] span {border-color:#a0a0a0}
+.month-matrix [aria-pressed=true] span {color:white;background:var(--wine);border-color:#be787c}
+.month-matrix i {display:flex;gap:3px;height:5px}
+.month-matrix b,.month-key i {display:inline-block;width:5px;height:5px;background:var(--ink)}
+.month-matrix .event-mark,.month-key .event-mark {border-radius:50%;border:1px solid var(--ink);background:transparent}
+.month-key {display:flex;gap:14px;align-items:center;padding:8px 0;color:var(--muted);font-size:.75rem}
+.month-key i {vertical-align:middle;margin-inline-end:3px}
+.date-agenda {border-top:1px solid var(--line);padding-block:12px}
+.date-agenda h3 {font-size:1.1rem;margin:0 0 8px;color:var(--ink)}
+.date-agenda p {color:var(--muted);margin-block:8px}
+.date-agenda button {display:grid;grid-template-columns:3em minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:8px 0;min-height:44px;text-align:start;color:var(--ink);border:0;border-top:1px solid var(--line);background:transparent}
+.date-agenda strong {overflow-wrap:anywhere}.date-agenda time,.date-agenda small {font-variant-numeric:tabular-nums;color:var(--muted)}
+.calendar-mode,.work-extra-tabs summary {cursor:pointer;color:var(--muted);background:transparent;border:1px solid var(--line);padding:8px;border-radius:8px;min-height:44px}
+.tasks-workspace .calendar-mode {font-size:.8125rem;margin-block:4px}
+body .calendar-day.outside {background:#191919!important}
+@media(min-width:850px){
+ .calendar-panel:has(.month-matrix){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:28px;align-items:start}
+ .calendar-panel:has(.month-matrix) .calendar-heading{grid-column:1/-1}
+ .month-matrix{grid-column:1;grid-row:2}.month-key{grid-column:1;grid-row:3}
+ .calendar-panel .date-agenda{grid-column:2;grid-row:2/4;border-top:0;border-inline-start:1px solid var(--line);padding-inline-start:20px}
+ .calendar-mode{justify-self:start}
+}
+@media(max-width:550px){
+ .tasks-workspace .calendar-heading h2 {font-size:1.05rem}
+ .tasks-workspace .calendar-heading {margin-bottom:4px}
+ .tasks-workspace .calendar-actions {width:100%;justify-content:space-between}
+ .tasks-workspace .calendar-actions .icon-button {min-width:40px}
+}
+
+.car-workspace .vehicle-quick-fuel {display:flex;max-width:24rem;margin:0 auto 14px}
+.work-extra-tabs {min-width:max-content}
+.work-extra-tabs[open] {display:grid;gap:6px}
+.work-extra-tabs summary {list-style-position:inside}
+@media(max-width:550px){.car-workspace .vehicle-quick-fuel {width:100%;max-width:none}}
+
+body .bottom-nav a.active span {color:var(--ink)}
+.water-workspace .module-icon,.car-workspace .module-icon {
+  background:var(--surface-raised);color:var(--ink);border-color:var(--line)
+}
+.water-workspace .water-dashboard-card {margin-top:16px}
+.water-workspace .hydration-vessel {background:#232323;border-color:#686868;box-shadow:none}
+.water-workspace .hydration-water,.water-workspace .water-week-bars i {background:#8a8a8a;box-shadow:none}
+.water-workspace .hydration-reading :is(strong,span,b),.water-workspace .water-week-heading span {color:var(--ink)}
+.water-workspace .hydration-reading b,.water-workspace .water-week-heading button {background:var(--surface-raised);border-color:var(--line)}
+.water-workspace .water-week-bars .today:not(.late)>span {outline-color:#aaa}
+.water-workspace .water-week-bars .today:not(.late) small {color:var(--ink)}
+.water-workspace .water-week-bars .late .water-day-pill i {background:var(--wine)}
+.car-workspace .fuel-price-card em {color:var(--rose)}
+
+.water-workspace .water-serving-icon {stroke:var(--ink)}
+.water-workspace .water-serving-icon .fill {fill:#636363;stroke:var(--ink)}
