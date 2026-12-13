@@ -96,3 +96,6 @@ body .bottom-nav a.active span {color:var(--ink)}
 
 .water-workspace .water-serving-icon {stroke:var(--ink)}
 .water-workspace .water-serving-icon .fill {fill:#636363;stroke:var(--ink)}
+body :is(.bottom-nav,.sidebar) a.active {color:var(--ink)!important;box-shadow:none}
+body :is(.bottom-nav,.sidebar) a.active svg {filter:none}
+body :is(.avatar,.task-stats .stat-icon) {background:var(--surface-raised);color:var(--ink)}
