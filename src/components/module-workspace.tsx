@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Pencil, Trash2, X, CarFront, Utensils, Bell, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
 import type { ModuleRecord, RecordKind } from '@/lib/modules';
+import type { FuelPriceResult } from '@/lib/fuel-price';
 import { NutritionScanner } from '@/components/nutrition-scanner';
 import { WaterBottleIcon } from '@/components/water-bottle-icon';
 import { expectedWaterAt, waterTimeMarks } from '@/lib/water-pacing';
@@ -226,10 +227,9 @@ function WaterReminders({summary}:{summary:Summary}){
   return <section className="water-reminders"><div className="water-reminder-title"><span><Bell/></span><div><h2>תזכורות שתייה</h2><p>בחירת שעות קבועות שבהן SBO יזכיר לך לשתות.</p></div></div><form onSubmit={submit}><label className="water-reminder-toggle"><span>תזכורות מופעלות בחשבון</span><input type="checkbox" checked={enabled} disabled={busy} onChange={event=>void toggle(event.target.checked)}/><i aria-hidden="true"/></label><div className="water-reminder-grid"><label>שעת התחלה<select required value={start} onChange={event=>setStart(event.target.value)}>{startChoices.map(time=><option key={time}>{time}</option>)}</select></label><label>שעת סיום<select required value={end} onChange={event=>setEnd(event.target.value)}>{endChoices.map(time=><option key={time}>{time}</option>)}</select></label><label>תדירות<select value={interval} onChange={event=>setInterval(Number(event.target.value))}><option value={30}>כל חצי שעה</option><option value={60}>כל שעה</option><option value={90}>כל שעה וחצי</option><option value={120}>כל שעתיים</option><option value={180}>כל 3 שעות</option><option value={240}>כל 4 שעות</option></select></label></div><button className="button primary" disabled={busy}>{busy?'שומר…':'שמירת שעות'}</button></form>{enabled&&!deviceReady&&<div className="water-device-setup"><p className="module-hint">באייפון ובאייפד יש להוסיף את SBO למסך הבית ולפתוח אותו משם פעם אחת.</p><button type="button" className="button secondary" disabled={busy} onClick={()=>void activateDevice()}>הפעלת התראות במכשיר הזה</button></div>}{message&&<p className="feedback" role="status">{message}</p>}{error&&<p className="error-text" role="alert">{error}</p>}</section>;
 }
 
-type FuelPrice={average:number;stations:{name:string;price:number;sourceUrl:string}[];checkedAt:string;online:boolean};
-function FuelPriceCard({data,format}:{data:FuelPrice|null;format:(value:number)=>string}){
+function FuelPriceCard({data,loading,format}:{data:FuelPriceResult|null;loading:boolean;format:(value:number)=>string}){
   const dialog=useRef<HTMLDialogElement>(null);
-  return <><button type="button" className="fuel-price-card" onClick={()=>dialog.current?.showModal()}><small>מחיר ממוצע לליטר · בנזין 95 בשירות עצמי</small><strong>{data?format(data.average):'לא זמין כרגע'} <span>לליטר</span></strong><em>הצגת המחיר בכל תחנה</em></button><dialog ref={dialog} className="modal fuel-price-modal" onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}><div className="modal-heading"><div><span className="eyebrow">מחיר רשמי לליטר · שירות עצמי</span><h2>מחירי בנזין 95</h2></div><button className="icon-button" aria-label="סגירה" onClick={()=>dialog.current?.close()}><X/></button></div><div className="station-prices">{data?.stations.map(station=><a href={station.sourceUrl} target="_blank" rel="noreferrer" key={station.name}><span>{station.name}</span><strong>{format(station.price)} לליטר</strong></a>)}</div><p className="module-hint">מחיר בנזין 95 בשירות עצמי מפוקח ולכן עשוי להיות זהה בין הרשתות. המחיר אינו כולל הנחות, מבצעים או מועדוני לקוחות.</p><small className="price-updated">עודכן: {data?prettyDate(data.checkedAt):'לא זמין'}</small></dialog></>;
+  return <><button type="button" className="fuel-price-card" onClick={()=>dialog.current?.showModal()}><small>מחיר ממוצע לליטר · בנזין 95 בשירות עצמי</small><strong>{data?format(data.average):loading?'בודק מחיר…':'לא זמין כרגע'} <span>לליטר</span></strong><em>{data?.online?'הצגת מחיר הייחוס':data?'מחיר גיבוי':'מחיר ייחוס'}</em></button><dialog ref={dialog} className="modal fuel-price-modal" onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}><div className="modal-heading"><div><span className="eyebrow">מחיר רשמי לליטר · שירות עצמי</span><h2>מחירי בנזין 95</h2></div><button className="icon-button" aria-label="סגירה" onClick={()=>dialog.current?.close()}><X/></button></div><div className="station-prices">{data?.stations.map(station=><a href={station.sourceUrl} target="_blank" rel="noreferrer" key={station.name}><span>{station.name}</span><strong>{format(station.price)} לליטר</strong></a>)}</div><p className="module-hint">מחיר בנזין 95 בשירות עצמי מפוקח ולכן עשוי להיות זהה בין הרשתות. המחיר אינו כולל הנחות, מבצעים או מועדוני לקוחות.</p><small className="price-updated">עודכן: {data?prettyDate(data.checkedAt):'לא זמין'}</small></dialog></>;
 }
 
 function CarNotifications({summary}:{summary:Summary}){
@@ -250,7 +250,28 @@ function MonthlyCostChart({fuel,policies,reminders,expenses,currency,selectedMon
 }
 
 function fuelEfficiency(row:ModuleRecord){const value=Number(row.cycleKmPerLiter);return value>0?value:null;}
-export function ModuleWorkspace({ initialVehicleId, module, summary, water, vehicles, fuel:allFuel, nutrition, policies:allPolicies, reminders:allReminders, expenses:allExpenses, fuelPrice }: { initialVehicleId?:string;module: 'water' | 'car' | 'nutrition'; summary: Summary; water: ModuleRecord[]; vehicles: ModuleRecord[]; fuel: ModuleRecord[]; nutrition: ModuleRecord[]; policies: ModuleRecord[]; reminders: ModuleRecord[]; expenses:ModuleRecord[]; fuelPrice: FuelPrice | null }) {
+export function ModuleWorkspace({ initialVehicleId, module, summary, water, vehicles, fuel:allFuel, nutrition, policies:allPolicies, reminders:allReminders, expenses:allExpenses }: { initialVehicleId?:string;module: 'water' | 'car' | 'nutrition'; summary: Summary; water: ModuleRecord[]; vehicles: ModuleRecord[]; fuel: ModuleRecord[]; nutrition: ModuleRecord[]; policies: ModuleRecord[]; reminders: ModuleRecord[]; expenses:ModuleRecord[] }) {
+  const [fuelPrice,setFuelPrice]=useState<FuelPriceResult|null>(null);
+  const [fuelPriceLoading,setFuelPriceLoading]=useState(module==='car');
+  useEffect(()=>{
+    if(module!=='car')return;
+    const controller=new AbortController();
+    async function loadFuelPrice(){
+      try {
+        const response=await fetch('/api/fuel-price',{signal:controller.signal});
+        if(response.ok){
+          const price:FuelPriceResult=await response.json();
+          if(!controller.signal.aborted)setFuelPrice(price);
+        }
+      } catch {
+        // Refueling stays available with a manually entered price or payment.
+      } finally {
+        if(!controller.signal.aborted)setFuelPriceLoading(false);
+      }
+    }
+    void loadFuelPrice();
+    return ()=>controller.abort();
+  },[module]);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -291,7 +312,7 @@ export function ModuleWorkspace({ initialVehicleId, module, summary, water, vehi
       </button>}
     <section className="module-stats" aria-label={`סיכום ${title}`}>
       {module === 'water' && <><div><small>צריכת מים יומית</small><strong>{displayWaterMl.toLocaleString('he-IL')} <span>מ״ל</span></strong></div><div><small>יעד יומי</small><strong>{summary.waterGoalMl?.toLocaleString('he-IL') ?? 'יש להגדיר יעד יומי'} <span>{summary.waterGoalMl ? 'מ״ל' : ''}</span></strong></div><div><small>התקדמות</small><strong>{summary.waterGoalMl ? `${Math.round(displayWaterMl / summary.waterGoalMl * 100)}%` : '—'}</strong></div></>}
-      {module === 'car' && <><div className="car-vehicle-stat"><VehicleVisual name={String(selectedVehicle?.name??'')}/><small>פרטי הרכב</small><strong className="vehicle-summary">{selectedVehicle?.name||'טרם הוגדר רכב'}</strong><small>{selectedVehicle?[selectedVehicle?.year&&selectedVehicle?.roadMonth?`${String(selectedVehicle?.roadMonth).padStart(2,'0')}/${selectedVehicle?.year}`:null,selectedVehicle?.licensePlate].filter(Boolean).join(' · '):'הוספת רכב תציג כאן את פרטיו'}</small></div><div className="vehicle-alert-kpi"><CarNotifications summary={summary}/></div><div className="vehicle-price-kpi"><small>מחיר הדלק</small><FuelPriceCard data={fuelPrice} format={formatMoney}/></div><div className="vehicle-fuel-month-kpi"><small>עלות דלק בחודש</small><strong>{formatMoney(vehicleCosts.fuel)}</strong><small>{vehicleMonth}{vehicleCosts.fuel===0?' · אין תדלוקים בחודש הזה':''}</small></div></>}
+      {module === 'car' && <><div className="car-vehicle-stat"><VehicleVisual name={String(selectedVehicle?.name??'')}/><small>פרטי הרכב</small><strong className="vehicle-summary">{selectedVehicle?.name||'טרם הוגדר רכב'}</strong><small>{selectedVehicle?[selectedVehicle?.year&&selectedVehicle?.roadMonth?`${String(selectedVehicle?.roadMonth).padStart(2,'0')}/${selectedVehicle?.year}`:null,selectedVehicle?.licensePlate].filter(Boolean).join(' · '):'הוספת רכב תציג כאן את פרטיו'}</small></div><div className="vehicle-alert-kpi"><CarNotifications summary={summary}/></div><div className="vehicle-price-kpi"><small>מחיר הדלק</small><FuelPriceCard data={fuelPrice} loading={fuelPriceLoading} format={formatMoney}/></div><div className="vehicle-fuel-month-kpi"><small>עלות דלק בחודש</small><strong>{formatMoney(vehicleCosts.fuel)}</strong><small>{vehicleMonth}{vehicleCosts.fuel===0?' · אין תדלוקים בחודש הזה':''}</small></div></>}
       {module === 'nutrition' && <><div><small>קלוריות היום</small><strong>{summary.calories.toLocaleString('he-IL')} <span>קלוריות</span></strong><small>{summary.calorieGoal ? `יעד: ${summary.calorieGoal.toLocaleString('he-IL')}` : 'לא הוגדר יעד'}</small></div><div><small>חלבון היום</small><strong>{summary.proteinG.toLocaleString('he-IL')} <span>גרם</span></strong><small>{summary.proteinGoalG ? `יעד: ${summary.proteinGoalG.toLocaleString('he-IL')} גרם` : 'לא הוגדר יעד'}</small></div></>}
     </section>
     {module === 'water' && <>

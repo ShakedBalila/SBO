@@ -68,9 +68,26 @@ test('Personal shortcut order is respected; overflow modules stay available in M
 test('Transitions preserve fresh user-owned data; slow route has one real loading boundary',async({browser})=>{
  test.setTimeout(90000);const db=await localDb(),context=await browser.newContext({viewport:{width:390,height:844}}),user=await account(context,db),page=await context.newPage();
  try{
-  await context.request.post('/api/module-preferences',{headers:origin,data:{action:'order',target:'navigationOrder',order:moduleOrder}});await context.request.post('/api/modules/vehicles',{headers:origin,data:{name:'MAZDA 3',year:2018,odometerKm:1000,fuelTankLiters:51}});
+  await context.request.post('/api/module-preferences',{headers:origin,data:{action:'order',target:'navigationOrder',order:moduleOrder}});const vehicle=await context.request.post('/api/modules/vehicles',{headers:origin,data:{name:'MAZDA 3',year:2018,roadMonth:3,licensePlate:'305-93-001',odometerKm:1000,fuelTankLiters:51}});expect(vehicle.ok(),await vehicle.text()).toBe(true);
   await page.goto('/tasks');await expect(page.getByRole('button',{name:'יצירת משימה',exact:true})).toBeEnabled();let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/car?*',async route=>{if(route.request().headers()['rsc']==='1'&&!route.request().headers()['next-router-prefetch'])await gate;await route.continue();});
-  await page.locator('.bottom-nav a[href="/car"]').click();await expect(page.locator('.sbo-loading:visible')).toHaveCount(1);await expect(page.locator('.sbo-loading')).toHaveCSS('opacity','1');release();await expect(page.locator('.car-workspace:visible')).toBeVisible();await expect(page.locator('.sbo-loading')).toHaveCount(0);await page.unrouteAll();
+  let finishPrice!:()=>void;
+  const priceGate=new Promise<void>(resolve=>{finishPrice=resolve;});
+  await page.route('**/api/fuel-price',async route=>{
+    await priceGate;
+    await route.fulfill({json:{average:7.25,stations:[],checkedAt:'2026-12-13T08:00:00Z',online:true}});
+  });
+  await page.locator('.bottom-nav a[href="/car"]').click();
+  try{
+    await expect(page.locator('.workspace-skeleton:visible')).toHaveCount(1);
+    await expect(page.locator('.bottom-nav')).toBeVisible();
+    release();
+    await expect(page.locator('.car-workspace:visible')).toBeVisible();
+    await expect(page.getByRole('button',{name:'הוספת תדלוק',exact:true})).toBeEnabled();
+    await expect(page.locator('.fuel-price-card')).toContainText('בודק מחיר');
+  }finally{release();finishPrice();}
+  await expect(page.locator('.fuel-price-card')).toContainText('7.25');
+  await expect(page.locator('.workspace-skeleton')).toHaveCount(0);
+  await page.unrouteAll();
   await context.request.post('/api/tasks',{headers:origin,data:{title:'נשמר בזמן מעבר',status:'IN_PROGRESS',priority:'MEDIUM',showOnCalendar:false}});await page.locator('.bottom-nav a[href="/tasks"]').click();await expect(page.getByText('נשמר בזמן מעבר',{exact:true})).toBeVisible();
   const other=await browser.newContext(),second=await account(other,db);try{const tasks=await (await other.request.get('/api/tasks')).json();expect(tasks).toEqual([]);const otherPage=await other.newPage();await otherPage.goto('/tasks');await expect(otherPage.getByText('נשמר בזמן מעבר',{exact:true})).toHaveCount(0);}finally{await other.close();await cleanup(db,second.email);}
  }finally{await context.close();await cleanup(db,user.email);await db.end();}

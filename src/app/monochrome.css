@@ -99,3 +99,23 @@ body .bottom-nav a.active span {color:var(--ink)}
 body :is(.bottom-nav,.sidebar) a.active {color:var(--ink)!important;box-shadow:none}
 body :is(.bottom-nav,.sidebar) a.active svg {filter:none}
 body :is(.avatar,.task-stats .stat-icon) {background:var(--surface-raised);color:var(--ink)}
+
+/* The workspace navigation stays in place while the next screen loads. */
+.workspace-skeleton {
+  display:grid;
+  gap:16px;
+  max-width:1120px;
+  margin:0 auto;
+  padding-block:20px;
+}
+.workspace-skeleton-title,
+.workspace-skeleton-actions > div,
+.workspace-skeleton-panel {
+  background:var(--surface-raised);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.workspace-skeleton-title { width:min(60%,16rem); height:2.25rem; }
+.workspace-skeleton-actions { display:flex; gap:8px; max-width:32rem; }
+.workspace-skeleton-actions > div { flex:1; min-height:44px; }
+.workspace-skeleton-panel { min-height:clamp(12rem,36dvh,22rem); background:var(--surface); }
