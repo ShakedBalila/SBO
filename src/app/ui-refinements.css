@@ -54,11 +54,11 @@
 .modal .form-grid>label>span:first-child,.modal .record-form-grid>label>span:first-child{min-height:36px;display:flex;justify-content:center;flex-direction:column}
 .modal .optional{font-size:0.75rem;min-height:0!important;line-height:1.4}
 .modal .form-grid>label.wide-field,.modal .record-form-grid>label.wide-field,.modal .form-grid>label:last-child:nth-child(odd),.modal .record-form-grid>label:last-child:nth-child(odd),.modal .serving-fields>label:last-child:nth-child(odd){grid-column:1/-1}
-.modal input:not([type=checkbox]):not([type=radio]):not([type=range]),.modal select,.modal .israeli-date-picker{height:48px!important;min-height:48px;width:100%;min-width:0;margin-top:8px!important;border-radius:11px;background-color:#062539;border-color:#42758d;padding-inline:12px;font-size:1rem}
+.modal input:not([type=checkbox]):not([type=radio]):not([type=range]),.modal select,.modal .israeli-date-picker{height:48px!important;min-height:48px;width:100%;min-width:0;margin-top:8px!important;border-radius:11px;background-color:var(--surface);border-color:var(--line);padding-inline:12px;font-size:1rem}
 .modal select{padding-left:30px}
 .modal .israeli-date-picker input{margin:0!important}
-.modal textarea{background:#062539;border-color:#42758d;min-height:64px;border-radius:11px}
-.modal fieldset{min-width:0;margin:0 0 14px;padding:12px;border:1px solid #42758d;border-radius:12px}
+.modal textarea{background:var(--surface);border-color:var(--line);min-height:64px;border-radius:11px}
+.modal fieldset{min-width:0;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .modal fieldset:last-of-type{margin-bottom:0}
 .modal legend,.modal .form-section-title{font-size:0.875rem;color:var(--gold);font-weight:600;text-align:right}
 .modal .form-section-title{grid-column:1/-1;margin:4px 0 0}
@@ -69,13 +69,13 @@
 .modal .option-field button[role=switch]{position:relative;width:80px;height:48px;min-height:48px;border-radius:24px;margin-top:8px;align-self:center}
 .modal .option-field button[role=switch] i{position:absolute;top:10px;width:26px;height:26px;left:10px;right:auto}
 .modal .option-field button[role=switch].on i{left:42px}
-.boolean-control{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:48px;margin-top:8px;padding:4px;border:1px solid #42758d;border-radius:11px;background:#062539}
+.boolean-control{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:48px;margin-top:8px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
 .boolean-control button{border:0;border-radius:7px;color:var(--muted);background:transparent;font-size:0.9375rem}
 .boolean-control button[aria-checked=true]{background:var(--gold);color:#211700;font-weight:600}
 .modal.nutrition-add-modal .search-field{display:flex!important;align-items:center;gap:8px;margin:0;height:50px;min-height:50px;min-width:0;padding-inline:12px}
 .modal.nutrition-add-modal .search-field svg{flex:none}
 .modal.nutrition-add-modal .search-field input:not([type=checkbox]):not([type=radio]){margin:0!important;border:0;background:transparent;padding-inline:0}
-.food-result-main small{padding:2px 6px;border:1px solid #42758d;border-radius:6px;background:#062539;font-size:0.6875rem}
+.food-result-main small{padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:0.6875rem}
 .nutrition-results:empty{display:none;margin:0}
 .nutrition-results{max-height:min(48dvh,440px);margin:12px 0 0}
 .nutrition-search-status{font-size:0.8125rem;color:var(--muted);margin:12px 0 0;line-height:1.5}

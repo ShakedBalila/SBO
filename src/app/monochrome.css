@@ -119,3 +119,89 @@ body :is(.avatar,.task-stats .stat-icon) {background:var(--surface-raised);color
 .workspace-skeleton-actions { display:flex; gap:8px; max-width:32rem; }
 .workspace-skeleton-actions > div { flex:1; min-height:44px; }
 .workspace-skeleton-panel { min-height:clamp(12rem,36dvh,22rem); background:var(--surface); }
+
+/* Account appearance. Native controls and shared surfaces use the same palette. */
+html:has(.workspace[data-appearance="light"]) {
+  color-scheme:light;
+  --background:#f5f4f2; --surface:#fff; --surface-raised:#efedeb;
+  --ink:#242124; --muted:#5d5659; --line:#cbc3c5;
+  --gold:#48242b; --gold-pressed:#4b2a30; --gold-soft:#813a401c;
+  --blue:#68343d; --water:#61474d; --wine:#813a40; --rose:#813a40;
+}
+html:has(.workspace[data-appearance="light"]) body :is(.workspace,.modal) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea,.search-field,.israeli-date-picker) {
+  background:var(--surface); color:var(--ink); border-color:var(--line);
+}
+html:has(.workspace[data-appearance="light"]) :is(input,textarea)::placeholder { color:var(--muted); }
+html:has(.workspace[data-appearance="light"]) body :is(.workspace,.modal) .button.primary {
+  background:var(--wine);color:#fff;border-color:var(--wine);
+}
+html:has(.workspace[data-appearance="light"]) body :is(.workspace,.modal) .button.primary:hover { background:var(--gold-pressed); }
+html:has(.workspace[data-appearance="light"]) .month-matrix [aria-pressed=true] :is(b,.event-mark) { border-color:#fff; }
+html:has(.workspace[data-appearance="light"]) .month-matrix [aria-pressed=true] b:not(.event-mark) { background:#fff; }
+html:has(.workspace[data-appearance="light"]) body :is(.calendar-day,.calendar-day.outside,.week-number,.fuel-reference-details,.water-day-pill,.vehicle-cost-card,.workout-session,.settings-detail,.settings-category-list a,.task-row,.task-list-title,.task-panel-footer,.nutrition-results article,.personal-food-card,.work-card,.work-panel,.workout-panel,.workout-list article,.work-breakdown,.notification-test-card,.notification-list>a,.goals-panel,.hydration-vessel,.water-week-heading button) {
+  background:var(--surface-raised)!important;color:var(--ink);border-color:var(--line)!important;
+}
+html:has(.workspace[data-appearance="light"]) .water-workspace .hydration-water { background:#bab0b3; }
+html:has(.workspace[data-appearance="light"]) .module-icon { background:var(--surface-raised); }
+html:has(.workspace[data-appearance="light"]) .modal-heading .icon-button {color:var(--wine);}
+html:has(.workspace[data-appearance="light"]) :is(.topline,.topline strong,.optional,.icon-button,.module-stats small,.work-hub,.work-live-details b,.work-distribution p strong) {
+  color:var(--ink);
+}
+html:has(.workspace[data-appearance="light"]) :is(.work-heading p,.work-panel p,.work-month label,.work-trip-filter,.work-metrics small,.work-empty,.work-timer small,.work-live-details span,.work-list small,.work-calendar>b,.work-breakdown span,.work-trip-list small,.work-field label>span:first-child) {
+  color:var(--muted);
+}
+html:has(.workspace[data-appearance="light"]) :is(.work-tabs button,.work-filter-tabs button,.work-metrics article,.work-calendar button,.work-timer>div,.work-donut>span,.work-list article,.work-trip-list button,.work-hub thead,.work-hub tfoot,.work-toggle) {
+  background:var(--surface);color:var(--ink);border-color:var(--line);
+}
+html:has(.workspace[data-appearance="light"]) :is(.work-tabs button.active,.work-filter-tabs button.active,.work-calendar button.selected,.work-trip-list button.selected,.work-calendar button.today strong,.work-salary-total,.work-list a) {
+  color:var(--wine);border-color:var(--wine);
+}
+html:has(.workspace[data-appearance="light"]) .work-badge {color:var(--wine)!important;border-color:var(--line);}
+html:has(.workspace[data-appearance="light"]) .work-field :is(input,select,textarea,.israeli-date-picker,.work-toggle) {
+  background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+/* Calendar cells keep all seven days in view. The selected day opens below the month. */
+body .tasks-workspace .calendar-grid {
+  margin-block-start:12px;
+}
+body .tasks-workspace :is(.calendar-day,.calendar-day.outside) {
+  background:var(--surface)!important;
+}
+body .tasks-workspace .calendar-day:has(.day-number[aria-pressed=true]) {
+  box-shadow:inset 0 0 0 2px var(--wine);
+}
+body .tasks-workspace .day-number {
+  width:100%; min-width:0; height:29px; margin:0 0 4px; padding:0;
+  border:0; border-radius:0; color:var(--ink); background:transparent;
+  font-size:.8125rem; cursor:pointer;
+}
+body .tasks-workspace .calendar-day.outside .day-number {color:var(--muted)}
+body .tasks-workspace .day-number[aria-current=date] {color:var(--rose);font-weight:800}
+body .tasks-workspace .day-number[aria-pressed=true] {color:white;background:var(--wine)}
+body .tasks-workspace .calendar-item.task-item {background:var(--surface-raised);color:var(--ink)}
+body .tasks-workspace .holiday-item {background:var(--surface-raised);color:var(--ink)}
+body .tasks-workspace .more-items {color:var(--rose);font-size:.6875rem;letter-spacing:0}
+body .tasks-workspace .date-agenda {margin-block-start:12px}
+.task-group + .task-group {border-block-start:1px solid var(--line)}
+.task-group-title {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface-raised);color:var(--ink);
+  padding:9px 16px;margin:0;font-size:.875rem
+}
+.task-group-title span {color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:760px) {
+  body .tasks-workspace :is(.calendar-grid,.calendar-week) {
+    grid-template-columns:24px repeat(7,minmax(0,1fr))
+  }
+  body .tasks-workspace .day-number {font-size:.75rem}
+  body .tasks-workspace .more-items {font-size:.625rem}
+}
+@media(min-width:850px) {
+  .calendar-panel:has(.month-matrix) .calendar-mode {grid-column:1/-1}
+}
+
+.task-list-shortcut {display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-block-end:6px;color:var(--rose)}
+@media(max-width:760px){
+  body .tasks-workspace .calendar-day {height:calc(var(--calendar-row-height,94px) + var(--range-lanes,0)*30px + var(--holiday-lanes,0)*34px)}
+  .calendar-week:has(.calendar-day-items > :nth-child(2), .more-items) {--calendar-row-height:132px}
+}

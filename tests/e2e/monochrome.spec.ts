@@ -17,9 +17,9 @@ test('main screens retain real calendar, water and fuel records in the monochrom
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page).toHaveURL(/\/tasks$/);
-  const grid=page.locator('.month-matrix');
+  const grid=page.locator('.calendar-grid');
   await expect(grid).toBeVisible();
-  const alternate=grid.locator('button[aria-pressed=false]').first();
+  const alternate=grid.locator('.calendar-day:not(.outside) .day-number[aria-pressed=false]').first();
   const day=(await alternate.getAttribute('aria-label'))!;
   await alternate.click();
   await expect(page.locator('.date-agenda h3')).toHaveText(day);
@@ -36,9 +36,24 @@ test('main screens retain real calendar, water and fuel records in the monochrom
   await event.getByLabel('שם אירוע',{exact:true}).fill('אירוע לבדיקה');
   await event.getByRole('button',{name:/שמיר/}).click();
   await expect(page.locator('.date-agenda')).toContainText('אירוע לבדיקה');
-  await page.getByRole('button',{name:'פתיחת הלוח המפורט'}).click();
   await expect(page.locator('.calendar-grid')).toContainText('אירוע לבדיקה');
-  await page.getByRole('button',{name:'חזרה ללוח הקומפקטי'}).click();
+  await expect(page.locator('.task-group-title').filter({hasText:'ליום שנבחר'})).toBeVisible();
+  await expect(page.locator('.module-reminder-panel')).toHaveCount(0);
+  await expect(grid.locator('.day-title')).toHaveCount(7);
+  const unscheduled=await page.request.post('/api/tasks',{headers,data:{title:'משימה בלי תאריך',status:'IN_PROGRESS',priority:'MEDIUM'}});
+  expect(unscheduled.ok(),await unscheduled.text()).toBe(true);
+  await page.reload();
+  await page.getByRole('link',{name:'מעבר לרשימת המשימות'}).click();
+  const unscheduledGroup=page.locator('.task-group').filter({has:page.getByRole('heading',{name:/ללא תאריך/})});
+  await expect(unscheduledGroup).toContainText('משימה בלי תאריך');
+  await expect(unscheduledGroup.getByRole('checkbox')).toHaveCount(0);
+  await page.getByRole('button',{name:'בחירה מרובה'}).click();
+  await unscheduledGroup.getByRole('checkbox').click();
+  await expect(page.locator('.bulk-actions')).toContainText('1 משימות נבחרו');
+  await page.getByRole('button',{name:'סיום בחירה'}).click();
+  await expect(page.locator('.bulk-actions')).toHaveCount(0);
+  await page.screenshot({path:'test-results/task-groups-390.png'});
+  await page.evaluate(()=>document.querySelector('main.workspace')?.scrollTo(0,0));
   for(const width of [320,390,507,1440]){
    await page.setViewportSize({width,height:width===1440?900:844});
    await expect(grid).toBeVisible();

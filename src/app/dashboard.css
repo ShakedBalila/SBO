@@ -1,7 +1,7 @@
 /* Reference-led dashboard and shared iPhone layout. */
 .dashboard-redesign{max-width:860px;margin-inline:auto;padding:22px 0 12px}
 .dashboard-masthead{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;text-align:right}
-.dashboard-wordmark,.sbo-loading-logo{display:block;font-family:Arial,sans-serif;font-weight:900;letter-spacing:-.06em;background:linear-gradient(#fff0c5 5%,#eec077 40%,#a66b29 70%,#f8d18b);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #5b3717)}
+.dashboard-wordmark{display:block;font-family:Arial,sans-serif;font-weight:900;letter-spacing:-.06em;background:linear-gradient(#fff0c5 5%,#eec077 40%,#a66b29 70%,#f8d18b);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #5b3717)}
 .dashboard-wordmark{font-size:3.75rem;line-height:1.05;width:fit-content}
 .dashboard-masthead h1{font-size:1.4375rem;color:#f3d68b;margin:8px 0 4px}.dashboard-masthead p{font-size:0.8125rem;color:#e5e8ed;line-height:1.5}
 .dashboard-header-actions{display:flex;gap:10px}.dashboard-header-actions .icon-button{border:1px solid #a87b42;border-radius:12px;background:linear-gradient(145deg,#392a16,#060c12);color:#ffe2a4;width:46px;height:46px}
@@ -19,12 +19,12 @@
 .overview-car-name{font-size:1.0625rem}.overview-car-cost{font-size:1.75rem}.dashboard-settings-links{display:grid;gap:10px;margin-top:18px}.dashboard-settings-links a{padding:14px;border:1px solid var(--line);border-radius:10px}.dashboard-settings-modal p{line-height:1.7}
 .bottom-nav a.active,.nav-link.active{color:#f8d68d!important}.bottom-nav .active svg{filter:drop-shadow(0 0 5px #d2a45988)}.bottom-nav .active:after{content:'';position:absolute;bottom:0;width:30px;height:3px;background:#f2ce85;border-radius:3px}.bottom-nav a{position:relative}.bottom-nav{border-top-color:#8e6b3c!important;background:#050e16f5!important}
 /* One viewport-anchored loading scene across every route. */
-.sbo-loading{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0a2535,#02090f 65%);animation:none;pointer-events:none}
+.sbo-loading{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;background:var(--background);animation:none;pointer-events:none}
 .sbo-loading-scene{position:relative;width:min(330px,85vw);height:210px;perspective:650px;isolation:isolate}
-.sbo-loading-logo{position:absolute;inset:65px 0 auto;text-align:center;font-size:5.5rem;line-height:1;z-index:2}
-.sbo-orbit-track{position:absolute;inset:42px 0;border:1px solid #dcb16b55;border-radius:50%;transform:rotate(-14deg);box-shadow:0 0 15px #e5b85a15}
-.sbo-orbit-hero{position:absolute;left:50%;top:50%;width:65px;height:30px;margin:-15px 0 0 -32px;animation:sbo-hero-flight 1.4s linear infinite;filter:drop-shadow(0 0 5px #ffd786)}
-.sbo-orbit-hero svg{width:100%;height:100%;fill:#f2c878;stroke:#ffe8b1;stroke-width:1}.hero-trail{fill:none!important;stroke-width:4!important;opacity:.55}.hero-cape{fill:#b8893e!important}
+.sbo-loading-logo{color:var(--ink);font-family:Arial,sans-serif;font-weight:900;letter-spacing:-.06em;position:absolute;inset:65px 0 auto;text-align:center;font-size:5.5rem;line-height:1;z-index:2}
+.sbo-orbit-track{position:absolute;inset:42px 0;border:1px solid var(--line);border-radius:50%;transform:rotate(-14deg);box-shadow:none}
+.sbo-orbit-hero{position:absolute;left:50%;top:50%;width:65px;height:30px;margin:-15px 0 0 -32px;animation:sbo-hero-flight 1.4s linear infinite}
+.sbo-orbit-hero svg{width:100%;height:100%;fill:var(--ink);stroke:var(--rose);stroke-width:1}.hero-trail{fill:none!important;stroke-width:4!important;opacity:.55}.hero-cape{fill:var(--wine)!important}
 @keyframes sbo-loader-enter{from{opacity:0}to{opacity:1}}
 @keyframes sbo-hero-flight{0%{transform:translate(-135px,20px) rotate(-35deg) scale(.8);z-index:1}25%{transform:translate(-15px,-66px) rotate(5deg) scale(.65);z-index:1}49%{z-index:1}50%{transform:translate(135px,-20px) rotate(70deg) scale(.8);z-index:3}75%{transform:translate(15px,66px) rotate(170deg) scale(1);z-index:3}99%{z-index:3}100%{transform:translate(-135px,20px) rotate(325deg) scale(.8);z-index:1}}
 /* Native iOS date/time inputs must be constrained by their grid tracks. */
