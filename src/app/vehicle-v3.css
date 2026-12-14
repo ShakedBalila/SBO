@@ -1,4 +1,4 @@
-.car-workspace{--vehicle-cost-fuel:#D9AD55;--vehicle-cost-insurance:#6C83A0;--vehicle-cost-carWashes:#72B4AE;--vehicle-cost-maintenance:#B98971;--vehicle-cost-parking:#87939E;--vehicle-cost-other:#8E83A5}
+.car-workspace{--vehicle-cost-fuel:#D9AD55;--vehicle-cost-insurance:#b3b3b3;--vehicle-cost-carWashes:#ce8990;--vehicle-cost-maintenance:#B98971;--vehicle-cost-parking:#747474;--vehicle-cost-other:#8a8a8a}
 .car-workspace .vehicle-expense-mini-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .vehicle-expense-mini-tile{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px;border:1px solid var(--gold);border-radius:14px;background:var(--surface);gap:4px}
 .vehicle-expense-mini-tile h2{font-size:1rem;margin:0;display:flex;gap:7px;align-items:center}
@@ -12,7 +12,7 @@
 .car-workspace .cost-chart{padding:14px;margin-block:16px;background:var(--surface)}
 .car-workspace .cost-chart h2{font-size:1.125rem;margin:0}.car-workspace .cost-chart .section-heading{margin-bottom:8px}.car-workspace .cost-chart .section-heading p{margin:4px 0;line-height:1.4}
 .car-workspace .cost-chart .bars{height:215px;gap:7px;margin-top:10px}.car-workspace .cost-chart .bar-column small{font-size:0.625rem;white-space:normal;line-height:1.2;min-height:24px;height:auto;overflow-wrap:anywhere}.car-workspace .cost-chart .bar-column strong{font-size:0.6875rem;line-height:1.3;min-height:28px}
-.car-workspace .chart-legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.car-workspace .chart-legend span{border-radius:7px;font-size:0.6875rem;line-height:1.5;padding:4px 8px;color:#061b28}
+.car-workspace .chart-legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.car-workspace .chart-legend span{border-radius:7px;font-size:0.6875rem;line-height:1.5;padding:4px 8px;color:#141414}
 .car-workspace .chart-legend .fuel,.car-workspace .bar .fuel{background:var(--vehicle-cost-fuel)}
 .car-workspace .chart-legend .insurance,.car-workspace .bar .insurance{background:var(--vehicle-cost-insurance)}
 .car-workspace .chart-legend .carWashes,.car-workspace .bar .carWashes{background:var(--vehicle-cost-carWashes)}

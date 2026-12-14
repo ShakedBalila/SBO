@@ -37,29 +37,55 @@ test('main screens retain real calendar, water and fuel records in the monochrom
   await event.getByRole('button',{name:/שמיר/}).click();
   await expect(page.locator('.date-agenda')).toContainText('אירוע לבדיקה');
   await expect(page.locator('.calendar-grid')).toContainText('אירוע לבדיקה');
-  await expect(page.locator('.task-group-title').filter({hasText:'ליום שנבחר'})).toBeVisible();
+  await page.getByRole('button',{name:'משימות ליום הזה',exact:true}).click();
+  await expect(page.locator('#task-list')).toBeVisible();
+  await expect(page.locator('.task-row')).toContainText('משימה לבדיקה');
+  await expect(grid).toBeHidden();
+  await page.getByRole('button',{name:'משימה לבדיקה',exact:true}).click();
+  await expect(page.locator('.task-editor-modal[open]')).toContainText('עריכת משימה');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'סיום משימה לבדיקה',exact:true}).click();
+  await expect(page.locator('.task-row')).toHaveCount(0);
+  await page.getByLabel('תצוגות נוספות',{exact:true}).selectOption('Completed');
+  await expect(page.locator('.task-row')).toContainText('משימה לבדיקה');
+  await page.getByRole('button',{name:'פתיחת משימה לבדיקה',exact:true}).click();
+  await expect(page.locator('.task-row')).toHaveCount(0);
+  await page.getByRole('button',{name:'יצירת אירוע',exact:true}).click();
+  await expect(page.locator('.event-editor-modal[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'לוח שנה',exact:true}).click();
   await expect(page.locator('.module-reminder-panel')).toHaveCount(0);
   await expect(grid.locator('.day-title')).toHaveCount(7);
   const unscheduled=await page.request.post('/api/tasks',{headers,data:{title:'משימה בלי תאריך',status:'IN_PROGRESS',priority:'MEDIUM'}});
   expect(unscheduled.ok(),await unscheduled.text()).toBe(true);
   await page.reload();
-  await page.getByRole('link',{name:'מעבר לרשימת המשימות'}).click();
+  await page.getByRole('group',{name:'תצוגה',exact:true}).getByRole('button',{name:/משימות/}).click();
+  await expect(page.locator('#task-list h2').first()).toHaveText('משימות להיום');
+  await page.getByRole('group',{name:'סינון משימות'}).getByRole('button',{name:/פתוחות/}).click();
   const unscheduledGroup=page.locator('.task-group').filter({has:page.getByRole('heading',{name:/ללא תאריך/})});
   await expect(unscheduledGroup).toContainText('משימה בלי תאריך');
   await expect(unscheduledGroup.getByRole('checkbox')).toHaveCount(0);
+  await page.locator('.task-tools summary').click();
   await page.getByRole('button',{name:'בחירה מרובה'}).click();
   await unscheduledGroup.getByRole('checkbox').click();
   await expect(page.locator('.bulk-actions')).toContainText('1 משימות נבחרו');
   await page.getByRole('button',{name:'סיום בחירה'}).click();
   await expect(page.locator('.bulk-actions')).toHaveCount(0);
+  await page.locator('.task-tools summary').click();
+  await page.evaluate(()=>document.querySelector('main.workspace')?.scrollTo(0,0));
   await page.screenshot({path:'test-results/task-groups-390.png'});
+  await page.getByRole('button',{name:'לוח שנה',exact:true}).click();
   await page.evaluate(()=>document.querySelector('main.workspace')?.scrollTo(0,0));
   for(const width of [320,390,507,1440]){
    await page.setViewportSize({width,height:width===1440?900:844});
    await expect(grid).toBeVisible();
+   const header = await grid.locator('.day-title').first().boundingBox();
+   const firstDay = await grid.locator('.day-number').first().boundingBox();
+   expect(Math.abs(header!.x-firstDay!.x)).toBeLessThanOrEqual(2);
+   expect(Math.abs(header!.width-firstDay!.width)).toBeLessThanOrEqual(2);
    expect(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-   if([390,1440].includes(width))await page.screenshot({path:`test-results/monochrome-tasks-${width}.png`});
+   if([320,390,1440].includes(width))await page.screenshot({path:`test-results/monochrome-tasks-${width}.png`});
   }
   await page.setViewportSize({width:390,height:844});
   await page.locator('.bottom-nav a[href="/car"]').click();
@@ -77,6 +103,16 @@ test('main screens retain real calendar, water and fuel records in the monochrom
   await page.reload();
   await expect(page.locator('.hydration-reading strong')).toHaveText('250');
   await page.screenshot({path:'test-results/monochrome-water-390.png'});
+  for (const path of ['/tasks','/car','/water','/nutrition','/nutrition/foods','/work','/work/report','/workouts','/settings','/settings/profile','/settings/preferences','/settings/security','/help','/data','/notifications']) {
+   for (const width of [390,1440]) {
+    await page.setViewportSize({width,height:900});
+    const response=await page.goto(path);
+    expect(response?.ok(),path).toBe(true);
+    await expect(page.locator('main.workspace'),path).toBeVisible();
+    await expect(page.locator('main.workspace .module-reminder-panel'),path).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
+   }
+  }
  }finally{
   await db.query('DELETE FROM "User" WHERE email=$1',[email]);
   await db.query('DELETE FROM "Invitation" WHERE email=$1',[email]);

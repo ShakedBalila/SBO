@@ -105,7 +105,7 @@
 .water-workspace .goals-panel .goal-actions { margin:0; }
 .water-workspace .goals-panel>h2,.water-workspace .goals-panel>p { text-align:center; }
 .water-workspace .button svg { flex:none; }
-.water-journal .journal-list { max-height:390px; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:#52698f #182030; }
+.water-journal .journal-list { max-height:390px; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:var(--muted) var(--surface); }
 .water-journal .journal-row { min-height:78px; }
 .water-workspace .water-reminders { width:min(760px,100%); margin-inline:auto; }
 .water-workspace .water-journal { width:min(880px,100%); margin-inline:auto; }
@@ -255,7 +255,7 @@
 .water-secondary-grid>.water-reminders,.water-secondary-grid>.water-journal { width:auto; height:100%; margin:0; }
 .water-history-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; margin:4px 0 16px; direction:rtl; }
 .water-history-days button { aspect-ratio:1; min-width:0; max-width:44px; width:100%; margin-inline:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--muted); font-weight:700; }
-.water-history-days button.selected { border-color:#bdbdbd; color:var(--ink); background:var(--surface-raised); border-radius:50%; box-shadow:0 0 0 3px #bdbdbd26,0 0 18px #45d0ca55; }
+.water-history-days button.selected { border-color:#bdbdbd; color:var(--ink); background:var(--surface-raised); border-radius:50%; box-shadow:0 0 0 3px #bdbdbd26,0 0 18px var(--gold-soft); }
 .water-journal .journal-list { max-height:350px; }
 .water-journal .journal-row { min-height:70px; }
 .record-detail-grid { display:grid; grid-template-columns:repeat(4,minmax(125px,1fr)); gap:10px; margin-top:14px; }
