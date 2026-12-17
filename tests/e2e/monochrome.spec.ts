@@ -17,6 +17,8 @@ test('main screens retain real calendar, water and fuel records in the monochrom
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page).toHaveURL(/\/tasks$/);
+  await expect(page.locator('.calendar-grid:visible')).toHaveCount(1);
+  await page.goto('/tasks');
   const grid=page.locator('.calendar-grid');
   await expect(grid).toBeVisible();
   const alternate=grid.locator('.calendar-day:not(.outside) .day-number[aria-pressed=false]').first();
