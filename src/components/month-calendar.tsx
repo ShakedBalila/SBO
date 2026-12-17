@@ -19,12 +19,20 @@ type EventForm={title:string;type:string;date:string;endDate:string|null;time:st
 const emptyEvent=(date:string):EventForm=>({title:'',type:'אירוע',date,endDate:null,time:null,endTime:null,allDay:true,color:'#813a40',eventTypeId:null,recurrence:'NONE',recurrenceDays:[],recurrenceUntil:null,reminderMinutes:null,notes:''});
 function closeOnBackdrop(event:React.MouseEvent<HTMLDialogElement>){if(event.target===event.currentTarget)event.currentTarget.close();}
 async function mutate(kind:string,data?:object,id?:string,remove=false){const response=await fetch(`/api/modules/${kind}${id?`/${id}`:''}`,{method:remove?'DELETE':id?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const body=await response.json();if(!response.ok)throw new Error(body.error??'לא ניתן לשמור.');}
-export function MonthCalendar({tasks,events,eventTypes,today,selectedDate,onSelectDate,onWeek,onDayTasks,onTaskClick,createEventKey,manageEventTypesKey,visible}:{tasks:TaskDTO[];events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;selectedDate:string;onSelectDate:(date:string)=>void;onWeek:(weekStart:string)=>void;onDayTasks:()=>void;onTaskClick:(task:TaskDTO)=>void;createEventKey:number;manageEventTypesKey:number;visible:boolean}){
+export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedDate,onSelectDate,onWeek,onDayTasks,onTaskClick,createEventKey,manageEventTypesKey,visible}:{movieName?:string;tasks:TaskDTO[];events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;selectedDate:string;onSelectDate:(date:string)=>void;onWeek:(weekStart:string)=>void;onDayTasks:()=>void;onTaskClick:(task:TaskDTO)=>void;createEventKey:number;manageEventTypesKey:number;visible:boolean}){
  const router=useRouter(),eventDialog=useRef<HTMLDialogElement>(null),managerDialog=useRef<HTMLDialogElement>(null),dayDialog=useRef<HTMLDialogElement>(null);
  const [month,setMonth]=useState(today.slice(0,7)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[editing,setEditing]=useState<ModuleRecord|null>(null),[form,setForm]=useState<EventForm>(emptyEvent(today)),[holidays,setHolidays]=useState<ModuleRecord[]>([]),[selectedDay,setSelectedDay]=useState<string|null>(null);
  const [detailed,setDetailed]=useState(true);
  const [lastEventColor,setLastEventColor]=useState('#813a40');
  const [typeEditing,setTypeEditing]=useState<ModuleRecord|null>(null),[typeForm,setTypeForm]=useState({name:'',color:'#813a40'});
+ const openedMovie=useRef<string | undefined>(undefined);
+ useEffect(()=>{
+   if(!movieName || openedMovie.current===movieName) return;
+   openedMovie.current=movieName;
+   openEvent(null,today);
+   setForm(current=>({...current,title:"ערב סרט · "+movieName}));
+   window.history.replaceState(null,"","/tasks");
+ },[movieName,today]);
  useEffect(()=>{if(createEventKey>0)openEvent(null,selectedDate);},[createEventKey]);
  useEffect(()=>{if(manageEventTypesKey>0)managerDialog.current?.showModal();},[manageEventTypesKey]);
  const year=Number(month.slice(0,4));

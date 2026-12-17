@@ -32,7 +32,7 @@ function startOfWeek(date:string) {
 const isOpen = (task:TaskDTO) => task.status!=="DONE" && task.status!=="CANCELLED";
 function closeOnBackdrop(event:React.MouseEvent<HTMLDialogElement>){if(event.target===event.currentTarget)event.currentTarget.close();}
 
-export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiallyOpen }: { initialTasks:TaskDTO[]; events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;initiallyOpen:boolean }) {
+export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiallyOpen, movieName }: { initialTasks:TaskDTO[]; events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;initiallyOpen:boolean;movieName?:string }) {
   const router=useRouter();
   const [selecting,setSelecting]=useState(false);
   const [view,setView]=useState<"calendar"|"tasks">("calendar");
@@ -109,12 +109,12 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
 
   return <div className="tasks-workspace">
     <header className="page-heading compact-heading"><div><h1>משימות ואירועים</h1></div></header>
-    <div className="time-primary-actions"><button className="button primary" disabled={!ready} onClick={()=>openEditor()}>יצירת משימה <Plus size={18}/></button><button className="button secondary" disabled={!ready} onClick={()=>setCreateEventKey(v=>v+1)}>יצירת אירוע <Plus size={18}/></button></div>
+    <div className="time-primary-actions"><button className="button primary" disabled={!ready} onClick={()=>openEditor()}>יצירת משימה <Plus size={18}/></button><button className="button secondary" disabled={!ready} onClick={()=>{if(view==="tasks"&&filter==="Today")setCalendarDate(today);setCreateEventKey(v=>v+1);}}>יצירת אירוע <Plus size={18}/></button></div>
     <div className="task-view-switch" role="group" aria-label="תצוגה">
       <button type="button" aria-pressed={view==="calendar"} onClick={()=>setView("calendar")}><CalendarDays size={17}/>לוח שנה</button>
-      <button type="button" ref={taskViewButton} aria-pressed={view==="tasks"} onClick={()=>setView("tasks")}><ListChecks size={17}/>משימות <span>{todayCount}</span></button>
+      <button type="button" ref={taskViewButton} aria-pressed={view==="tasks"} onClick={()=>setView("tasks")}><ListChecks size={17}/>משימות <span aria-label="משימות פתוחות להיום">{todayCount}</span></button>
     </div>
-    <MonthCalendar visible={view==="calendar"} tasks={activeTasks} events={events} eventTypes={eventTypes} today={today} selectedDate={calendarDate} onSelectDate={setCalendarDate} createEventKey={createEventKey} manageEventTypesKey={manageEventTypesKey}
+    <MonthCalendar movieName={movieName} visible={view==="calendar"} tasks={activeTasks} events={events} eventTypes={eventTypes} today={today} selectedDate={calendarDate} onSelectDate={setCalendarDate} createEventKey={createEventKey} manageEventTypesKey={manageEventTypesKey}
         onWeek={start=>{setWeekStart(start);openTaskView("Week");}}
         onDayTasks={()=>openTaskView(calendarDate===today?"Today":"Day")} onTaskClick={openEditor}/>
     <section className="task-panel" id="task-list" hidden={view!=="tasks"}>
