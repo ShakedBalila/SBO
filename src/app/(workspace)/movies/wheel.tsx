@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { movieDetails } from "@/lib/movie-details";
 import Link from "next/link";
 import { CalendarPlus, Check, Clapperboard, RotateCw, Search, Triangle } from "lucide-react";
 import { movies, type Movie } from "@/lib/movies";
@@ -10,6 +11,14 @@ const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(
 const numberOf = (movie: Movie) => String(movies.indexOf(movie) + 1).padStart(2, "0");
 
 export default function MovieWheel({ account }: { account: string }) {
+  const [selected,setSelected]=useState<Movie>();
+  const [failed,setFailed]=useState(false);
+  const details=useRef<HTMLDialogElement>(null);
+  function open(movie:Movie){
+    setFailed(false);
+    setSelected(movie);
+    details.current?.showModal();
+  }
   const key = "sbo:cinema:" + account;
   const [watched, setWatched] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -104,7 +113,7 @@ export default function MovieWheel({ account }: { account: string }) {
         <div aria-live="polite" aria-atomic="true">
           {!busy && picked && <article className="cinema-ticket">
             <small>{picked.genre} · {picked.year}</small>
-            <h2>{picked.name}</h2><p dir="ltr">{picked.title}</p>
+            <h2><button className="film-open" aria-haspopup="dialog" onClick={()=>open(picked)}>{picked.name}</button></h2><p dir="ltr">{picked.title}</p>
             <div>
               <button className="button secondary" aria-pressed={watched.includes(picked.title)} onClick={()=>toggle(picked)}>
                 <Check size={16}/>{watched.includes(picked.title) ? "ביטול סימון" : "ראיתי"}
@@ -122,10 +131,26 @@ export default function MovieWheel({ account }: { account: string }) {
       <p>סרטים שסימנת כ״ראיתי״ יוצאים מההגרלה. הסימונים נשמרים בדפדפן הזה.</p>
       <label className="cinema-search"><Search size={18}/><input type="search" aria-label="חיפוש באוסף" placeholder="שם סרט או שנת יציאה" value={query} onChange={event=>setQuery(event.target.value)}/></label>
       {!results.length && <p>אין סרטים שמתאימים לחיפוש.</p>}
-      {results.map(movie => <button key={movie.title} className="cinema-row" disabled={!ready || busy} aria-pressed={watched.includes(movie.title)} onClick={()=>toggle(movie)}>
-        <small>{numberOf(movie)}</small><span>{movie.name}<small dir="ltr">{movie.title} · {movie.year}</small></span>
-        <span>{watched.includes(movie.title) && <Check size={16}/>} ראיתי</span>
-      </button>)}
+      {results.map(movie => <div key={movie.title} className="cinema-row">
+        <button className="film-open" aria-haspopup="dialog" onClick={()=>open(movie)}>
+          <small>{numberOf(movie)}</small><span>{movie.name}<small dir="ltr">{movie.title} · {movie.year}</small></span>
+        </button>
+        <button className="film-watched" disabled={!ready || busy} aria-pressed={watched.includes(movie.title)} onClick={()=>toggle(movie)}>{watched.includes(movie.title) && <Check size={16}/>} ראיתי</button>
+      </div>)}
     </section>
+    <dialog className="film-sheet" ref={details} aria-labelledby="film-title" onClose={()=>setSelected(undefined)} onClick={event=>{if(event.target===event.currentTarget)details.current?.close();}}>
+      {selected && <article>
+        <button className="film-close" aria-label="סגירה" onClick={()=>details.current?.close()}>×</button>
+        {!failed ? <img key={selected.title} referrerPolicy="no-referrer" src={"https://images.metahub.space/poster/small/"+movieDetails[selected.title].id+"/img"} alt={"כרזת הסרט "+selected.name} onError={()=>setFailed(true)}/> :
+          <button className="button secondary" onClick={()=>setFailed(false)}>טעינת הפוסטר מחדש</button>}
+        <section>
+          <small>{selected.genre} · {selected.year}</small>
+          <h2 id="film-title">{selected.name}</h2>
+          <small dir="ltr">{selected.title}</small>
+          <p>{movieDetails[selected.title].summary}</p>
+          <button className="button secondary" disabled={!ready||busy} onClick={()=>toggle(selected)}>{watched.includes(selected.title)?"ביטול סימון צפייה":"ראיתי"}</button>
+        </section>
+      </article>}
+    </dialog>
   </div>;
 }

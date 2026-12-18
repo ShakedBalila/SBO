@@ -11,7 +11,7 @@ export default async function ModulePage({ params,searchParams }: { params: Prom
   if(['overview','dashboard'].includes(module))redirect('/tasks');
   if (module !== 'water' && module !== 'car' && module !== 'nutrition') notFound();
   const user = await requireUser();
-  const summaryPromise = moduleData(user.id, user.settings?.timezone ?? 'Asia/Jerusalem', module);
+  const summaryPromise = moduleData(user.id, user.settings?.timezone ?? 'Asia/Jerusalem', module, user.settings);
   if(module==='nutrition'){
     const [summary,entries,foods,preferences]=await Promise.all([summaryPromise,
       db.nutritionEntry.findMany({where:{userId:user.id},orderBy:[{date:'desc'},{createdAt:'desc'}],take:1000}),

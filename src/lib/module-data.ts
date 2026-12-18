@@ -1,7 +1,8 @@
+import type {UserSettings} from '@/generated/prisma/client';
 import { db } from './db';
 import { todayIn } from './tasks';
 import { nutritionTargets } from './nutrition-targets';
-export async function moduleData(userId: string, timezone: string, scope: 'all'|'water'|'nutrition'|'car' = 'all') {
+export async function moduleData(userId: string, timezone: string, scope: 'all'|'water'|'nutrition'|'car' = 'all', loadedSettings?: UserSettings|null) {
   // Module pages fetch full records separately; avoid unrelated summary queries.
   const waterScope=scope==='all'||scope==='water',nutritionScope=scope==='all'||scope==='nutrition',overviewScope=scope==='all';
   const today = todayIn(timezone);
@@ -10,7 +11,7 @@ export async function moduleData(userId: string, timezone: string, scope: 'all'|
   const weekStart=new Date(`${today}T00:00:00Z`);weekStart.setUTCDate(weekStart.getUTCDate()-weekStart.getUTCDay());
   const weekEnd=new Date(weekStart);weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
   const [storedSettings, water, waterWeekEntries, nutrition, fuel, vehicles,vehicleCount,policies,tests,paused] = await Promise.all([
-    db.userSettings.findUnique({ where: { userId } }),
+    loadedSettings === undefined ? db.userSettings.findUnique({ where: { userId } }) : loadedSettings && {...loadedSettings},
     waterScope ? db.waterEntry.aggregate({ where: { userId, date }, _sum: { amountMl: true } }) : { _sum: {amountMl: null} },
     waterScope ? db.waterEntry.findMany({where:{userId,date:{gte:weekStart,lte:weekEnd}},select:{date:true,amountMl:true}}) : [],
     nutritionScope ? db.nutritionEntry.aggregate({ where: { userId, date }, _sum: { calories: true, proteinG: true, carbsG:true, fatG:true } }) : {_sum:{calories:null,proteinG:null,carbsG:null,fatG:null}},
