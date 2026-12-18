@@ -6,6 +6,9 @@ const config: NextConfig = {
   serverExternalPackages: ['pdf-parse','@napi-rs/canvas','mammoth','exceljs'],
   devIndicators: false,
   allowedDevOrigins: (process.env.APP_ORIGINS ?? '').split(',').filter(Boolean).map(origin => new URL(origin.trim()).hostname),
+  async redirects() {
+    return [{source:"/", destination:"/tasks", permanent:false}];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

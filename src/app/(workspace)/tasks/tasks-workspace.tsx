@@ -1,7 +1,7 @@
 "use client";
 import {eventChipStyle} from '@/lib/event-colors';
 import {TimePicker} from "@/components/time-picker";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, Check, Trash2, X, CheckCheck, CalendarDays, ListChecks, ChevronLeft, ChevronRight, LoaderCircle, RotateCcw } from "lucide-react";
 import { TaskDTO, TaskInput, taskStatuses, taskPriorities, recurrences } from "@/lib/tasks";
@@ -50,7 +50,7 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
   const selectedWeekDates=Array.from({length:7},(_,index)=>shiftDate(weekStart,index));
   const week=sundayWeek(selectedWeekDates[6]);
   const weeklyEvents=filter==='Week'?events.filter(event=>selectedWeekDates.some(date=>eventOccurs(event,date))):[];
-  const activeTasks=initialTasks.filter(t=>!t.deletedAt);
+  const activeTasks=useMemo(()=>initialTasks.filter(t=>!t.deletedAt),[initialTasks]);
   const isOverdue=(task:TaskDTO)=>isOpen(task)&&!!task.startDate&&task.recurrence==="NONE"&&(task.endDate??task.startDate)<today;
   const openTasks=activeTasks.filter(isOpen);
   const todayCount=openTasks.filter(task=>taskOccurs(task,today)).length;

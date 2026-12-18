@@ -22,7 +22,7 @@ async function mutate(kind:string,data?:object,id?:string,remove=false){const re
 export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedDate,onSelectDate,onWeek,onDayTasks,onTaskClick,createEventKey,manageEventTypesKey,visible}:{movieName?:string;tasks:TaskDTO[];events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;selectedDate:string;onSelectDate:(date:string)=>void;onWeek:(weekStart:string)=>void;onDayTasks:()=>void;onTaskClick:(task:TaskDTO)=>void;createEventKey:number;manageEventTypesKey:number;visible:boolean}){
  const router=useRouter(),eventDialog=useRef<HTMLDialogElement>(null),managerDialog=useRef<HTMLDialogElement>(null),dayDialog=useRef<HTMLDialogElement>(null);
  const [month,setMonth]=useState(today.slice(0,7)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[editing,setEditing]=useState<ModuleRecord|null>(null),[form,setForm]=useState<EventForm>(emptyEvent(today)),[holidays,setHolidays]=useState<ModuleRecord[]>([]),[selectedDay,setSelectedDay]=useState<string|null>(null);
- const [detailed,setDetailed]=useState(true);
+
  const [lastEventColor,setLastEventColor]=useState('#813a40');
  const [typeEditing,setTypeEditing]=useState<ModuleRecord|null>(null),[typeForm,setTypeForm]=useState({name:'',color:'#813a40'});
  const openedMovie=useRef<string | undefined>(undefined);
@@ -35,10 +35,13 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
  },[movieName,today]);
  useEffect(()=>{if(createEventKey>0)openEvent(null,selectedDate);},[createEventKey]);
  useEffect(()=>{if(manageEventTypesKey>0)managerDialog.current?.showModal();},[manageEventTypesKey]);
- const year=Number(month.slice(0,4));
+ const weeks=useMemo(()=>{const [year,m]=month.split('-').map(Number),first=new Date(Date.UTC(year,m-1,1)),start=new Date(first);start.setUTCDate(1-first.getUTCDay());const count=Math.ceil((first.getUTCDay()+new Date(Date.UTC(year,m,0)).getUTCDate())/7);return Array.from({length:count},(_,w)=>Array.from({length:7},(_,d)=>{const value=new Date(start);value.setUTCDate(start.getUTCDate()+w*7+d);return value.toISOString().slice(0,10);}));},[month]);
+ const firstYear=Number(weeks[0][0].slice(0,4));
+ const lastYear=Number(weeks[weeks.length-1][6].slice(0,4));
  useEffect(()=>{
    const controller=new AbortController();
-   Promise.all([year-1,year,year+1].map(async value=>{
+   const years = firstYear===lastYear ? [firstYear] : [firstYear,lastYear];
+   Promise.all(years.map(async value=>{
      const response=await fetch(`/api/calendar/holidays?year=${value}`,{signal:controller.signal});
      if(!response.ok)return [];
      const body=await response.json();
@@ -46,8 +49,8 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
    })).then(results=>{if(!controller.signal.aborted)setHolidays(results.flat());})
      .catch(()=>{if(!controller.signal.aborted)setHolidays([]);});
    return ()=>controller.abort();
- },[year]);
- const weeks=useMemo(()=>{const [year,m]=month.split('-').map(Number),first=new Date(Date.UTC(year,m-1,1)),start=new Date(first);start.setUTCDate(1-first.getUTCDay());const count=Math.ceil((first.getUTCDay()+new Date(Date.UTC(year,m,0)).getUTCDate())/7);return Array.from({length:count},(_,w)=>Array.from({length:7},(_,d)=>{const value=new Date(start);value.setUTCDate(start.getUTCDate()+w*7+d);return value.toISOString().slice(0,10);}));},[month]);
+ },[firstYear,lastYear]);
+
  const allEvents=useMemo(()=>[...holidays,...events],[holidays,events]);
  function move(delta:number){const date=new Date(`${month}-01T00:00:00Z`);date.setUTCMonth(date.getUTCMonth()+delta);const first=date.toISOString().slice(0,10);setMonth(first.slice(0,7));onSelectDate(first);}
  function openEvent(event:ModuleRecord|null,date=`${month}-01`){if(event?.system)return;setEditing(event);setError('');setForm(event?{title:String(event.title),type:String(event.type??'אירוע'),date:String(event.date),endDate:event.endDate?String(event.endDate):null,time:event.time?String(event.time):null,endTime:null,allDay:true,color:String(event.color??'#813a40'),eventTypeId:event.eventTypeId?String(event.eventTypeId):null,recurrence:String(event.recurrence??'NONE'),recurrenceDays:Array.isArray(event.recurrenceDays)?event.recurrenceDays:[],recurrenceUntil:event.recurrenceUntil?String(event.recurrenceUntil):null,reminderMinutes:event.time?Number(event.reminderMinutes??0):null,notes:String(event.notes??'')}:{...emptyEvent(date),color:lastEventColor});eventDialog.current?.showModal();}
@@ -65,7 +68,7 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
    }]));
  },[tasks,allEvents,weeks,selectedDate]);
  const dayItems=(date:string)=>itemsByDate.get(date)??{tasks:[],events:[]};
- const dates=weeks.flat().filter(date=>date.startsWith(month));
+
  const chosen=dayItems(selectedDate);
  const agenda=[
    ...chosen.tasks.map(task=>({id:task.id,title:task.title,time:task.startTime,label:'משימה',open:()=>onTaskClick(task)})),

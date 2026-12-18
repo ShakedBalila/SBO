@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { moduleData } from '@/lib/module-data';
 import { ModuleWorkspace } from '@/components/module-workspace';
-import { getIsraelFuelPrice } from '@/lib/fuel-price';
 import { rebuildFuelCycles, type FuelCycle } from '@/lib/fuel-cycles';
 import { NutritionWorkspace } from '@/components/nutrition-workspace';
 export default async function ModulePage({ params,searchParams }: { params: Promise<{ module: string }>;searchParams:Promise<{vehicle?:string}> }) {
@@ -29,7 +28,6 @@ export default async function ModulePage({ params,searchParams }: { params: Prom
     module === 'car' ? db.vehiclePolicy.findMany({ where: { userId: user.id }, orderBy: { endDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleReminder.findMany({ where: { userId: user.id }, orderBy: { dueDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleExpense.findMany({ where: { userId: user.id }, orderBy: [{ date:'desc' },{ createdAt:'desc' }] }) : [],
-    module === 'car' ? getIsraelFuelPrice() : null
   ]);
   const fuelCycles=new Map<string,FuelCycle>();
   for(const vehicle of vehicles){try{for(const [id,cycle] of rebuildFuelCycles(fuel.filter(row=>row.vehicleId===vehicle.id)))fuelCycles.set(id,cycle);}catch{/* Invalid legacy sequences stay unclassified until edited. */}}
