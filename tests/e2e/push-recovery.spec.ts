@@ -38,14 +38,20 @@ test('device receipts are owned and cannot falsely update another account or ove
  }finally{await f.cleanup();await g.cleanup();await context.close();await foreign.close();}
 });
 
-async function mockDevice(context:any,url:string,ios=false,standalone=false){await context.addInitScript(({url,ios,standalone}:{url:string;ios:boolean;standalone:boolean})=>{
- class FakeNotification{static permission='granted';static async requestPermission(){return FakeNotification.permission;}}Object.defineProperty(window,'Notification',{configurable:true,value:FakeNotification});Object.defineProperty(window,'PushManager',{configurable:true,value:function(){}});
+async function mockDevice(context:any,url:string,ios=false,standalone=false,connectedInitially=true){await context.addInitScript(({url,ios,standalone,connectedInitially}:{url:string;ios:boolean;standalone:boolean;connectedInitially:boolean})=>{
+ class FakeNotification{static permission=connectedInitially?'granted':'default';static async requestPermission(){if(FakeNotification.permission==='default'){FakeNotification.permission='granted';tapped=false;}return FakeNotification.permission;}}Object.defineProperty(window,'Notification',{configurable:true,value:FakeNotification});Object.defineProperty(window,'PushManager',{configurable:true,value:function(){}});
  if(ios)Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'});
  Object.defineProperty(navigator,'standalone',{configurable:true,value:standalone});
- let connected=true;
+ let connected=connectedInitially;
+ let tapped=false;
+ document.addEventListener('click',()=>{tapped=true;setTimeout(()=>{tapped=false;},0);},true);
  let currentEndpoint=url;
- const subscription={get endpoint(){return currentEndpoint;},options:{},toJSON:()=>({endpoint:currentEndpoint,expirationTime:null,keys:{p256dh:'test-public-key',auth:'test-auth-key'}}),unsubscribe:async()=>{connected=false;return true;}};const registration={active:{postMessage:(_data:any,ports:any[])=>ports?.[0]?.postMessage({ok:true})},pushManager:{getSubscription:async()=>connected?subscription:null,subscribe:async()=>{if(!connected)currentEndpoint=url+"-renewed";connected=true;return subscription;}}};Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration),getRegistration:async()=>registration,register:async()=>({...registration,update:async()=>{}})}});
- },{url,ios,standalone});}
+ const subscription={get endpoint(){return currentEndpoint;},options:{},toJSON:()=>({endpoint:currentEndpoint,expirationTime:null,keys:{p256dh:'test-public-key',auth:'test-auth-key'}}),unsubscribe:async()=>{connected=false;return true;}};const registration={active:{postMessage:(_data:any,ports:any[])=>ports?.[0]?.postMessage({ok:true})},pushManager:{getSubscription:async()=>connected?subscription:null,subscribe:async()=>{if(!connected){
+  if(FakeNotification.permission==='default'&&!tapped)throw new DOMException('Requires a tap','NotAllowedError');
+  FakeNotification.permission='granted';
+  currentEndpoint=url+'-renewed';
+ }connected=true;return subscription;}}};Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration),getRegistration:async()=>registration,register:async()=>({...registration,update:async()=>{}})}});
+ },{url,ios,standalone,connectedInitially});}
 
 test('notification screen auto-recovers a granted device, explains blockers and stays contained on mobile',async({browser})=>{
  test.setTimeout(120000);mkdirSync('.tools/push-recovery',{recursive:true});const context=await browser.newContext({baseURL:'http://localhost:3000'}),f=await account(context);
@@ -84,12 +90,41 @@ test('installed iPhone warns about an expired push endpoint and renews it only a
   await expect(page.getByText('האייפון אינו מחובר לקבלת תזכורות')).toBeVisible();
   await page.getByRole('link',{name:'בדיקת התראות',exact:true}).click();
   await expect(page.getByText('חיבור ההתראות הישן פג. יש לחבר את המכשיר מחדש.')).toBeVisible();
-  await expect(page.getByRole('button',{name:'שליחת התראת בדיקה למכשיר הזה'})).toBeDisabled();
-  await page.getByRole('button',{name:'חיבור המכשיר מחדש',exact:true}).click();
+  await context.route('**/api/push/test',async route=>{
+   expect(route.request().postDataJSON()).toEqual({endpoint:url+'-renewed'});
+   await route.fulfill({json:{ok:true,message:'ספק ההתראות קיבל את הבקשה.'}});
+  });
+  await page.getByRole('button',{name:'חיבור ושליחת התראת בדיקה',exact:true}).click();
+  await expect(page.getByText('ספק ההתראות קיבל את הבקשה.',{exact:true})).toBeVisible();
   await expect(page.getByText('המכשיר מחובר לקבלת התראות',{exact:true})).toBeVisible();
   const devices=(await f.db.query('SELECT endpoint,enabled FROM "PushSubscription" WHERE "userId"=$1 ORDER BY endpoint',[f.id])).rows;
   expect(devices).toEqual([{endpoint:url,enabled:false},{endpoint:url+'-renewed',enabled:true}]);
   await page.goto('/tasks');
   await expect(page.getByText('האייפון אינו מחובר לקבלת תזכורות')).toHaveCount(0);
+ }finally{await f.cleanup();await context.close();}
+});
+
+test('first iPhone setup starts Push permission in the same tap before sending a test',async({browser})=>{
+ const context=await browser.newContext({baseURL:'http://localhost:3000',viewport:{width:390,height:844}});
+ const f=await account(context);
+ const url=endpoint(f.id);
+ try{
+  await mockDevice(context,url,true,true,false);
+  await context.route('**/api/push/subscriptions?*',async route=>{
+   const response=await route.fetch();
+   const body=await response.json();
+   if(response.ok())Object.assign(body,{serverConfigured:true,publicKey:'AA'});
+   await route.fulfill({response,json:body});
+  });
+  await context.route('**/api/push/test',async route=>{
+   expect(route.request().postDataJSON()).toEqual({endpoint:url+'-renewed'});
+   expect((await f.db.query('SELECT enabled FROM "PushSubscription" WHERE "userId"=$1 AND endpoint=$2',[f.id,url+'-renewed'])).rows).toEqual([{enabled:true}]);
+   await route.fulfill({json:{ok:true,message:'הבדיקה נשלחה'}});
+  });
+  const page=await context.newPage();
+  await page.goto('/notifications');
+  await page.getByRole('button',{name:'חיבור ושליחת התראת בדיקה',exact:true}).click();
+  await expect(page.getByText('הבדיקה נשלחה',{exact:true})).toBeVisible();
+  await expect(page.getByText('המכשיר מחובר לקבלת התראות',{exact:true})).toBeVisible();
  }finally{await f.cleanup();await context.close();}
 });
