@@ -40,13 +40,21 @@ export function NotificationsWorkspace(_props:{water?:boolean;vehicle?:boolean;c
     if(subscription){const response=await fetch('/api/push/subscriptions',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:subscription.endpoint})});if(!response.ok)throw new Error('לא ניתן לנתק את המכשיר.');await subscription.unsubscribe();}
     registration.active?.postMessage({type:'SBO_PUSH_CLEAR'});setMessage('ההתראות כובו במכשיר הזה. התזכורות שבחרת נשמרו.');
    }else{
-    const config=await connectionInfo(subscription);if(!config.serverConfigured||!config.publicKey)throw new Error('שירות ההתראות אינו מחובר לשרת.');
-    const key=decodeKey(config.publicKey),existingKey=subscription?.options.applicationServerKey;
-    if(subscription&&existingKey){const old=new Uint8Array(existingKey);if(old.length!==key.length||old.some((value,index)=>value!==key[index])){await subscription.unsubscribe();subscription=null;}}
+    const config=info;
+    if(!config?.serverConfigured||!config.publicKey)throw new Error('שירות ההתראות אינו מחובר לשרת.');
+    const key=decodeKey(config.publicKey);
+    const existingKey=subscription?.options.applicationServerKey;
+    const previousKey=existingKey?new Uint8Array(existingKey):null;
+    const keyChanged=previousKey&&(previousKey.length!==key.length||previousKey.some((value,index)=>value!==key[index]));
+    if(subscription&&(config.deviceStatus==='expired'||config.deviceStatus==='paused'||keyChanged)){
+      await subscription.unsubscribe();
+      subscription=null;
+    }
     subscription??=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
     const response=await fetch('/api/push/subscriptions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscriptionBody(subscription))}),body=await response.json();if(!response.ok)throw new Error(body.error??'לא ניתן לחבר את המכשיר.');
     await bindPushState(registration,await connectionInfo(subscription));setMessage('המכשיר מחובר. אפשר לשלוח התראת בדיקה ולוודא שהיא מופיעה.');
    }
+   window.dispatchEvent(new Event('sbo-push-device-updated'));
    await refresh(false);
   }catch(error){setMessage(error instanceof Error?error.message:'לא ניתן לשנות את החיבור.');}
   finally{setBusy(false);setCapability(pushCapabilities());}
@@ -59,13 +67,13 @@ export function NotificationsWorkspace(_props:{water?:boolean;vehicle?:boolean;c
  async function removeDevice(id:string){setBusy(true);setMessage('');try{const response=await fetch('/api/push/subscriptions',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),body=await response.json();if(!response.ok)throw new Error(body.error);setMessage('חיבור המכשיר כובה.');await refresh(false);}catch(error){setMessage(error instanceof Error?error.message:'לא ניתן לכבות את החיבור.');}finally{setBusy(false);}}
  const needsInstall=capability?.ios&&!capability.standalone;
  const blocked=!capability?.supported||needsInstall||capability?.permission==='denied'||!info?.serverConfigured;
- const headline=!checked?'בודק את החיבור…':needsInstall?'יש לפתוח את SBO ממסך הבית':!capability?.supported?'הדפדפן הזה אינו תומך בהתראות':capability.permission==='denied'?'ההתראות חסומות בהגדרות המכשיר':!info?.serverConfigured?'שירות ההתראות אינו מחובר לשרת':info.deviceEnabled?(info.accountEnabled?'המכשיר מחובר לקבלת התראות':'המכשיר מחובר; ההתראות בחשבון כבויות'):info.deviceStatus==='reconnect'?'צריך לחדש את חיבור המכשיר':info.deviceStatus==='paused'?'ההתראות במכשיר הזה כבויות':'המכשיר עדיין לא מחובר';
+ const headline=!checked?'בודק את החיבור…':needsInstall?'יש לפתוח את SBO ממסך הבית':!capability?.supported?'הדפדפן הזה אינו תומך בהתראות':capability.permission==='denied'?'ההתראות חסומות בהגדרות המכשיר':!info?.serverConfigured?'שירות ההתראות אינו מחובר לשרת':info.deviceEnabled?(info.accountEnabled?'המכשיר מחובר לקבלת התראות':'המכשיר מחובר; ההתראות בחשבון כבויות'):info.deviceStatus==='reconnect'?'צריך לחדש את חיבור המכשיר':info.deviceStatus==='expired'?'חיבור ההתראות הישן פג. יש לחבר את המכשיר מחדש.':info.deviceStatus==='paused'?'ההתראות במכשיר הזה כבויות':'המכשיר עדיין לא מחובר';
  return <section className="utility-workspace notification-workspace"><header className="page-heading"><div><span className="eyebrow">מרכז בקרה</span><h1>התראות</h1><p>כאן מחברים את הטלפון, בודקים קבלת התראות ובוחרים אילו תזכורות פעילות.</p></div><Bell/></header>
   <section className="utility-card notification-device" aria-labelledby="device-notifications-title"><h2 id="device-notifications-title">חיבור המכשיר הזה</h2><strong className="notification-headline">{headline}</strong>
    {needsInstall&&<div className="notification-help"><p>להפעלת התראות באייפון:</p><ol><li>פתח את SBO ב־Safari.</li><li>לחץ על שיתוף ואז ״הוספה למסך הבית״.</li><li>פתח מהסמל שנוסף, התחבר והפעל התראות כאן.</li></ol></div>}
    {capability?.permission==='denied'&&<p>פתח הגדרות באייפון ← התראות ← SBO, ואפשר התראות. לאחר מכן חזור לכאן ולחץ ״בדיקת חיבור מחדש״.</p>}
    <dl className="notification-checks"><div><dt>שירות השליחה</dt><dd>{!checked?'בודק…':info?.serverConfigured?'מוגדר בשרת':'לא זמין כרגע'}</dd></div><div><dt>הרשאה במכשיר</dt><dd>{capability?.permission==='granted'?'אושרה':capability?.permission==='denied'?'חסומה':'ממתינה לאישור שלך'}</dd></div><div><dt>חיבור לחשבון</dt><dd>{info?.deviceEnabled?'מחובר לחשבון הנוכחי':info?.deviceStatus==='reconnect'?'דורש חיבור מחדש':'אינו מחובר'}</dd></div></dl>
-   <button className={`button ${info?.deviceEnabled?'secondary':'primary'}`} disabled={busy||!checked||Boolean(blocked)} onClick={()=>void toggle()}>{info?.deviceEnabled?'כיבוי Push במכשיר':info?.deviceStatus==='reconnect'?'חיבור המכשיר מחדש':'חיבור המכשיר ל־Push'}</button>
+   <button className={`button ${info?.deviceEnabled?'secondary':'primary'}`} disabled={busy||!checked||Boolean(blocked)} onClick={()=>void toggle()}>{info?.deviceEnabled?'כיבוי Push במכשיר':info?.deviceStatus==='reconnect'||info?.deviceStatus==='expired'?'חיבור המכשיר מחדש':'חיבור המכשיר להתראות'}</button>
    <button className="button secondary" disabled={busy||refreshing} onClick={()=>{setMessage('');void refresh();}}><RefreshCw size={16}/>בדיקת חיבור מחדש</button>
    {message&&<p className="feedback" role="status">{message}</p>}
   </section>
@@ -74,6 +82,6 @@ export function NotificationsWorkspace(_props:{water?:boolean;vehicle?:boolean;c
    <p className="module-hint">אם הדפדפן אישר הצגה אך לא ראית התראה, בדוק גם מצב ריכוז, צלילים ומסך נעילה בהגדרות המכשיר.</p>
   </section>
   <ReminderControls/>
-  {!!info?.devices?.length&&<details className="utility-card notification-devices"><summary>המכשירים שלי ({info.devices.length})</summary><p>אפשר לכבות חיבורים ישנים. מכשיר שכיבית לא יופעל מחדש באופן אוטומטי.</p>{info.devices.map(device=><article key={device.id}><div><strong>{device.device}{device.current?' · המכשיר הזה':''}</strong><small>{device.status==='paused'?'כבוי':device.status==='expired'?'ההתחברות פגה; יש לפתוח במכשיר ולחדש חיבור':'מחובר'}</small>{device.lastDelivery&&<small>{deliveryLabel(device.lastDelivery.deliveryResult)}</small>}</div><button className="button secondary" disabled={busy||!device.enabled||device.current} onClick={()=>void removeDevice(device.id)}>כיבוי החיבור</button></article>)}</details>}
+  {!!info?.devices?.length&&<details className="utility-card notification-devices"><summary>המכשירים שלי ({info.devices.length})</summary><p>אפשר לכבות חיבורים ישנים. מכשיר שכיבית לא יופעל מחדש באופן אוטומטי.</p>{info.devices.map(device=><article key={device.id}><div><strong>{device.device}{device.current?' · המכשיר הזה':''}</strong><small>{device.status==='provider_expired'?'ספק ההתראות ביטל את החיבור':device.status==='paused'?'כבוי':device.status==='expired'?'ההתחברות פגה; יש לפתוח במכשיר ולחדש חיבור':'מחובר'}</small>{device.lastDelivery&&<small>{deliveryLabel(device.lastDelivery.deliveryResult)}</small>}</div><button className="button secondary" disabled={busy||!device.enabled||device.current} onClick={()=>void removeDevice(device.id)}>כיבוי החיבור</button></article>)}</details>}
  </section>;
 }

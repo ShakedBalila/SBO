@@ -38,11 +38,14 @@ test('device receipts are owned and cannot falsely update another account or ove
  }finally{await f.cleanup();await g.cleanup();await context.close();await foreign.close();}
 });
 
-async function mockDevice(context:any,url:string,ios=false){await context.addInitScript(({url,ios}:{url:string;ios:boolean})=>{
+async function mockDevice(context:any,url:string,ios=false,standalone=false){await context.addInitScript(({url,ios,standalone}:{url:string;ios:boolean;standalone:boolean})=>{
  class FakeNotification{static permission='granted';static async requestPermission(){return FakeNotification.permission;}}Object.defineProperty(window,'Notification',{configurable:true,value:FakeNotification});Object.defineProperty(window,'PushManager',{configurable:true,value:function(){}});
  if(ios)Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'});
- let connected=true;const subscription={endpoint:url,options:{},toJSON:()=>({endpoint:url,expirationTime:null,keys:{p256dh:'test-public-key',auth:'test-auth-key'}}),unsubscribe:async()=>{connected=false;return true;}};const registration={active:{postMessage:(_data:any,ports:any[])=>ports?.[0]?.postMessage({ok:true})},pushManager:{getSubscription:async()=>connected?subscription:null,subscribe:async()=>{connected=true;return subscription;}}};Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration),getRegistration:async()=>registration,register:async()=>({...registration,update:async()=>{}})}});
- },{url,ios});}
+ Object.defineProperty(navigator,'standalone',{configurable:true,value:standalone});
+ let connected=true;
+ let currentEndpoint=url;
+ const subscription={get endpoint(){return currentEndpoint;},options:{},toJSON:()=>({endpoint:currentEndpoint,expirationTime:null,keys:{p256dh:'test-public-key',auth:'test-auth-key'}}),unsubscribe:async()=>{connected=false;return true;}};const registration={active:{postMessage:(_data:any,ports:any[])=>ports?.[0]?.postMessage({ok:true})},pushManager:{getSubscription:async()=>connected?subscription:null,subscribe:async()=>{if(!connected)currentEndpoint=url+"-renewed";connected=true;return subscription;}}};Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration),getRegistration:async()=>registration,register:async()=>({...registration,update:async()=>{}})}});
+ },{url,ios,standalone});}
 
 test('notification screen auto-recovers a granted device, explains blockers and stays contained on mobile',async({browser})=>{
  test.setTimeout(120000);mkdirSync('.tools/push-recovery',{recursive:true});const context=await browser.newContext({baseURL:'http://localhost:3000'}),f=await account(context);
@@ -52,11 +55,41 @@ test('notification screen auto-recovers a granted device, explains blockers and 
   const page=await context.newPage();await page.goto('/notifications');await expect(page.getByText('המכשיר מחובר לקבלת התראות',{exact:true})).toBeVisible();expect((await f.db.query('SELECT "sessionId" FROM "PushSubscription" WHERE id=$1',['sub-'+f.id])).rows[0].sessionId).not.toBe(oldSession);
   await context.route('**/api/push/test',route=>route.fulfill({json:{ok:true,message:'ספק ההתראות קיבל את הבקשה. בדוק שההודעה הופיעה במכשיר.'}}));await page.getByRole('button',{name:'שליחת התראת בדיקה למכשיר הזה',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'ספק ההתראות קיבל'})).toBeVisible();
   for(const width of [320,390,597,1440]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:`.tools/push-recovery/notifications-${width}.png`,fullPage:true});}
-  await page.getByRole('button',{name:'כיבוי Push במכשיר',exact:true}).click();await expect(page.getByRole('button',{name:'חיבור המכשיר ל־Push',exact:true})).toBeVisible();await page.reload();expect((await f.db.query('SELECT enabled FROM "PushSubscription" WHERE id=$1',['sub-'+f.id])).rows[0].enabled).toBe(false);
+  await page.getByRole('button',{name:'כיבוי Push במכשיר',exact:true}).click();await expect(page.getByRole('button',{name:'חיבור המכשיר להתראות',exact:true})).toBeVisible();await page.reload();expect((await f.db.query('SELECT enabled FROM "PushSubscription" WHERE id=$1',['sub-'+f.id])).rows[0].enabled).toBe(false);
   await expect(page.getByRole('button',{name:'בדיקת חיבור מחדש',exact:true})).toBeEnabled();await page.evaluate(()=>{(Notification as unknown as {permission:string}).permission='denied';});await page.getByRole('button',{name:'בדיקת חיבור מחדש',exact:true}).click();await expect(page.getByText('ההתראות חסומות בהגדרות המכשיר',{exact:true})).toBeVisible();
  }finally{await f.cleanup();await context.close();}
 });
 
 test('iPhone browser gives Home Screen instructions instead of pretending push is connected',async({browser})=>{
- const context=await browser.newContext({baseURL:'http://localhost:3000',viewport:{width:390,height:844}}),f=await account(context);try{await mockDevice(context,endpoint(f.id),true);const page=await context.newPage();await page.goto('/notifications');await expect(page.getByText('יש לפתוח את SBO ממסך הבית',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'חיבור המכשיר ל־Push',exact:true})).toBeDisabled();await expect(page.getByText('לחץ על שיתוף ואז ״הוספה למסך הבית״.')).toBeVisible();}finally{await f.cleanup();await context.close();}
+ const context=await browser.newContext({baseURL:'http://localhost:3000',viewport:{width:390,height:844}}),f=await account(context);try{await mockDevice(context,endpoint(f.id),true);const page=await context.newPage();await page.goto('/notifications');await expect(page.getByText('יש לפתוח את SBO ממסך הבית',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'חיבור המכשיר להתראות',exact:true})).toBeDisabled();await expect(page.getByText('לחץ על שיתוף ואז ״הוספה למסך הבית״.')).toBeVisible();}finally{await f.cleanup();await context.close();}
+});
+
+test('installed iPhone warns about an expired push endpoint and renews it only after tapping connect',async({browser})=>{
+ const context=await browser.newContext({baseURL:'http://localhost:3000',viewport:{width:390,height:844}});
+ const f=await account(context);
+ const url=endpoint(f.id);
+ try{
+  expect((await context.request.post('/api/push/subscriptions',{headers,data:payload(url)})).ok()).toBeTruthy();
+  const sub=(await f.db.query('UPDATE "PushSubscription" SET enabled=false WHERE endpoint=$1 RETURNING id',[url])).rows[0];
+  await f.db.query('INSERT INTO "PushDelivery" (id,"subscriptionId","occurrenceKey","deliveryResult") VALUES ($1,$2,$3,$4)',['expired-'+f.id,sub.id,'expired-test','FAILED_410']);
+  await mockDevice(context,url,true,true);
+  await context.route('**/api/push/subscriptions?*',async route=>{
+   const response=await route.fetch();
+   const body=await response.json();
+   if(response.ok())Object.assign(body,{serverConfigured:true,publicKey:'AA'});
+   await route.fulfill({response,json:body});
+  });
+  const page=await context.newPage();
+  await page.goto('/tasks');
+  await expect(page.getByText('האייפון אינו מחובר לקבלת תזכורות')).toBeVisible();
+  await page.getByRole('link',{name:'בדיקת התראות',exact:true}).click();
+  await expect(page.getByText('חיבור ההתראות הישן פג. יש לחבר את המכשיר מחדש.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'שליחת התראת בדיקה למכשיר הזה'})).toBeDisabled();
+  await page.getByRole('button',{name:'חיבור המכשיר מחדש',exact:true}).click();
+  await expect(page.getByText('המכשיר מחובר לקבלת התראות',{exact:true})).toBeVisible();
+  const devices=(await f.db.query('SELECT endpoint,enabled FROM "PushSubscription" WHERE "userId"=$1 ORDER BY endpoint',[f.id])).rows;
+  expect(devices).toEqual([{endpoint:url,enabled:false},{endpoint:url+'-renewed',enabled:true}]);
+  await page.goto('/tasks');
+  await expect(page.getByText('האייפון אינו מחובר לקבלת תזכורות')).toHaveCount(0);
+ }finally{await f.cleanup();await context.close();}
 });

@@ -271,3 +271,18 @@ body .tasks-workspace .task-row>.row-actions .icon-button {min-width:44px;min-he
   body .tasks-workspace .task-row>.row-actions {grid-column:3!important;grid-row:1 / span 2!important}
   body .tasks-workspace .task-row-controls {flex-direction:column}
 }
+
+.push-connection-notice {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+  margin:0 0 .75rem;
+  padding:.65rem .85rem;
+  border:1px solid var(--line);
+  border-radius:.75rem;
+  background:var(--surface);
+  color:var(--ink);
+}
+.push-connection-notice a {color:var(--rose);text-decoration:underline;padding:.25rem 0}
