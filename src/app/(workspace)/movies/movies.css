@@ -49,3 +49,5 @@ dialog.film-sheet {position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,5
 .film-sheet section small {display:block}
 .film-sheet section p {font-size:1rem;line-height:1.6;color:inherit;margin:14px 0}
 @media(max-width:560px){.film-sheet article{grid-template-columns:1fr;text-align:center;padding:18px;gap:12px}.film-sheet img{width:auto;height:min(38dvh,285px);max-width:100%;margin:auto}}
+
+.cinema-source a,.film-sheet section a {color:var(--rose);text-decoration:underline;text-underline-offset:3px}

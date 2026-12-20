@@ -16,10 +16,13 @@ test("a film can be marked watched and a draw can be scheduled", async ({page}) 
     expect(registration.ok()).toBe(true);
     await page.setViewportSize({width:390,height:844});
     await page.goto("/tasks");
-    await page.locator(".bottom-nav button").click();
-    await page.getByRole("link",{name:"גלגל הסרטים"}).click();
+    await page.locator('.bottom-nav a[href="/movies"]').click();
     const rows = page.locator(".cinema-row");
     await expect(rows).toHaveCount(100);
+    await expect(rows.nth(0)).toContainText("The Shawshank Redemption");
+    await expect(rows.nth(0)).toContainText("IMDb 9.3");
+    await expect(rows.nth(2)).toContainText("The Dark Knight");
+    await expect(page.getByRole("link",{name:"נתוני 17.12.2026"})).toBeVisible();
     for(const width of [320,390,1440]){
       await page.setViewportSize({width,height:844});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -37,7 +40,18 @@ test("a film can be marked watched and a draw can be scheduled", async ({page}) 
     await expect(rows.locator('.film-watched')).toHaveAttribute('aria-pressed','false');
     await rows.locator('.film-watched').click();
     await page.reload();
+    await page.getByRole("searchbox").fill("Inception");
     await expect(rows.first().locator(".film-watched")).toHaveAttribute("aria-pressed","true");
+
+    await page.evaluate(()=>{
+      const key=Object.keys(localStorage).find(value=>value.startsWith("sbo:cinema:"))!;
+      localStorage.setItem(key,JSON.stringify(["Inception","The Return of the King","Jojo Rabbit"]));
+    });
+    await page.reload();
+    await expect(page.locator(".cinema progress")).toHaveAttribute("value","2");
+    await page.getByRole("searchbox").fill("The Return of the King");
+    await expect(rows.locator(".film-watched")).toHaveAttribute("aria-pressed","true");
+    await page.getByRole("searchbox").fill("");
     await page.locator(".cinema select").selectOption({label:"מתח"});
     await page.getByRole("button",{name:"סיבוב גלגל"}).click();
     const winner=page.locator(".cinema-ticket h2");
