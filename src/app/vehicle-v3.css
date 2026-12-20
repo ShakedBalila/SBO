@@ -33,3 +33,60 @@
 @media(max-width:339px){.car-workspace .vehicle-expense-mini-tiles{grid-template-columns:1fr}.vehicle-expense-mini-tile>div{grid-template-columns:1fr 1fr}.vehicle-context-select{display:block}}
 
 .car-workspace .row-actions .icon-button{min-width:44px;min-height:44px}.chart-accessible-details dl>div{display:flex;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}.chart-accessible-details dd{margin:0}.vehicle-detail-only>.feedback:empty{display:none}
+
+
+/* Let the content width determine when cards and controls can sit side by side. */
+.car-workspace {container-type:inline-size}
+.car-workspace .module-stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.car-workspace .module-stats>* {grid-column:auto;height:auto;min-width:0;min-height:0}
+.car-workspace .module-stats>.car-vehicle-stat {grid-column:auto}
+.car-workspace .module-stats .fuel-price-card {min-width:0;padding:10px}
+.car-workspace .module-stats .car-notifications {width:100%;min-width:0;gap:10px}
+.car-workspace .car-notifications .water-reminder-toggle {gap:10px;flex-wrap:wrap}
+.car-workspace .vehicle-context-panel {display:flex;align-items:end;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.car-workspace .vehicle-context-panel label {flex:1 1 260px;min-width:0;margin:0}
+.car-workspace .vehicle-context-panel .v6-actions {gap:8px;margin:0}
+.car-workspace .vehicle-context-panel p {flex-basis:100%;margin:0}
+.car-workspace .section-heading {flex-wrap:wrap;gap:10px}
+.car-workspace .journal-panel:not(.vehicle-detail-only) {margin-block:16px}
+.car-workspace .journal-panel>.feedback:empty {display:none}
+.car-workspace .journal-list {display:grid;gap:10px}
+.car-workspace .journal-row {padding:12px;align-items:start}
+.car-workspace .row-actions {flex-shrink:0;display:flex;gap:4px}
+.car-workspace .record-detail-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.car-workspace .record-detail-grid>span {min-width:0;overflow-wrap:anywhere}
+.car-workspace .fuel-journal .journal-row {grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+.car-workspace .fuel-journal .record-status {max-width:100%;white-space:normal}
+.fuel-history-filter {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:6px 12px}
+.fuel-history-filter .button {min-height:44px}
+.car-workspace .vehicle-expense-mini-tile {justify-content:start}
+.car-workspace .vehicle-expense-mini-tile>div {margin-top:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.car-workspace .vehicle-expense-mini-tile .button {white-space:normal}
+.car-workspace .vehicle-month-picker {max-width:100%;justify-content:center}
+.car-workspace .vehicle-month-picker label {flex:0 1 155px}
+.car-workspace .vehicle-month-picker input {width:100%;min-width:0}
+.car-workspace .record-modal .record-form-grid {gap:10px 12px}
+.car-workspace .record-modal .record-form-grid label {min-width:0;min-height:0;gap:0}
+.car-workspace .record-modal .record-form-grid label:has(.boolean-control) {grid-column:1/-1}
+.car-workspace .record-modal .boolean-control {min-width:0;min-height:48px}
+.car-workspace .record-modal .record-form-grid label:has(.license-plate-input) {grid-column:1/-1}
+.car-workspace .record-modal .license-plate-input {max-width:100%}
+@container (max-width:540px) {
+  .car-workspace .module-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .car-workspace .module-stats>.car-vehicle-stat {grid-column:1/-1}
+  .car-workspace .vehicle-cost-summary header {flex-direction:column;align-items:stretch}
+}
+@container (max-width:365px) {
+  .car-workspace .module-stats,.car-workspace .vehicle-expense-mini-tiles {grid-template-columns:minmax(0,1fr)}
+  .car-workspace :is(.journal-row,.fuel-journal .journal-row) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  .car-workspace :is(.journal-row,.fuel-journal .journal-row) .row-actions {
+    grid-column:1;
+    grid-row:auto;
+    justify-self:end;
+  }
+  .car-workspace .fuel-journal .journal-row .record-status {grid-row:auto}
+}

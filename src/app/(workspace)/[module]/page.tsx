@@ -24,7 +24,7 @@ export default async function ModulePage({ params,searchParams }: { params: Prom
   const [summary, water, vehicles, fuel, policies, reminders, expenses] = await Promise.all([summaryPromise,
     module === 'water' ? db.waterEntry.findMany({ where: { userId: user.id }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 2000 }) : [],
     module === 'car' ? db.vehicle.findMany({ where: { userId: user.id }, orderBy: [{isPrimary:'desc'},{createdAt:'asc'}] }) : [],
-    module === 'car' ? db.fuelEntry.findMany({ where: { userId: user.id }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }] }) : [],
+    module === 'car' ? db.fuelEntry.findMany({ where: { userId: user.id }, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, {id:'desc'}] }) : [],
     module === 'car' ? db.vehiclePolicy.findMany({ where: { userId: user.id }, orderBy: { endDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleReminder.findMany({ where: { userId: user.id }, orderBy: { dueDate: 'asc' } }) : [],
     module === 'car' ? db.vehicleExpense.findMany({ where: { userId: user.id }, orderBy: [{ date:'desc' },{ createdAt:'desc' }] }) : [],
