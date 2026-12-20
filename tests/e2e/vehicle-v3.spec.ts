@@ -46,7 +46,7 @@ test('compact tiles, native history CRUD, vehicle scoping, confirmed odometer an
   expect((await page.request.post('/api/modules/expenses',{headers,data:{vehicleId,date:'2026-10-11',type:'Repair',title:'תיקון במימון אחר',amount:0,ownershipPeriod:'CURRENT_OWNERSHIP',paidBy:'THIRD_PARTY',totalServiceCost:900,userPaidAmount:0}})).ok()).toBeTruthy();
   expect((await page.request.post('/api/modules/expenses',{headers,data:{vehicleId,date:'2026-10-13',type:'Repair',title:'תשלום משותף',amount:300,ownershipPeriod:'CURRENT_OWNERSHIP',paidBy:'USER',totalServiceCost:1000,userPaidAmount:300}})).ok()).toBeTruthy();
   expect((await page.request.post('/api/modules/expenses',{headers,data:{vehicleId,date:'2026-12-12',type:'Maintenance',title:'תזכורת עתידית',amount:0,nextServiceDate:'2026-12-12'}})).ok()).toBeTruthy();
-  await page.setViewportSize({width:390,height:844});await page.goto('/vehicle');const summary=page.locator('.vehicle-cost-summary:visible');await summary.getByLabel('חודש הוצאות רכב').fill('2026-10');
+  await page.setViewportSize({width:390,height:844});await page.goto('/vehicle');await expect(page.getByRole('button',{name:'הוספת תדלוק',exact:true})).toBeEnabled();await page.getByLabel('רכב לתצוגה').selectOption(vehicleId);const summary=page.locator('.vehicle-cost-summary:visible');await summary.getByLabel('חודש הוצאות רכב').fill('2026-10');
   await expect(page.locator('[data-expense-tile=wash]>strong')).toHaveText(/90/);await expect(page.locator('[data-expense-tile=maintenance]>strong')).toHaveText(/450/);await expect(page.locator('[data-expense-tile=maintenance]')).toContainText('4 רשומות היסטוריה');await expect(page.locator('.fuel-comparison')).toHaveCount(0);
   const closingRow=page.locator('.fuel-journal:visible .journal-row').filter({hasText:'30 ל׳'});await closingRow.getByRole('button',{name:/עריכת/}).click();const distance=page.locator('.fuel-entry-modal[open]');await distance.getByLabel(/קילומטר בפועל/).fill('300');await distance.getByRole('button',{name:'שמירת רשומה'}).click();await expect(distance).toHaveCount(0);await expect(page.locator('.fuel-journal:visible')).toContainText('10.00 ק״מ/ל׳');
   const pair=page.locator('.vehicle-expense-mini-tiles:visible'),tiles=await pair.locator('section').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {y:r.y,w:r.width,h:r.height};}));expect(Math.abs(tiles[0].y-tiles[1].y)).toBeLessThan(1);expect(Math.abs(tiles[0].w-tiles[1].w)).toBeLessThan(1);expect(tiles[0].h).toBeCloseTo(tiles[1].h,0);
@@ -113,6 +113,7 @@ test('fuel dates drive the month and clearing an old distance after moving an en
   expect((await add('2026-10-04',40.01,false,300)).status()).toBe(400);
   await page.setViewportSize({width:390,height:844});
   await page.goto('/car');
+  await expect(page.getByRole('button',{name:'הוספת תדלוק',exact:true})).toBeEnabled();
   const month=page.getByLabel('חודש הוצאות רכב'),journal=page.locator('.fuel-journal');
   await month.fill('2026-10');
   await expect(journal.locator('.journal-row h3')).toHaveText([/^2 באוק.*30 ל׳/,/^1 באוק.*10 ל׳/]);
