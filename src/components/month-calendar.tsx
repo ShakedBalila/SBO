@@ -9,7 +9,7 @@ import type {TaskDTO} from '@/lib/tasks';
 import type {ModuleRecord} from '@/lib/modules';
 import {IsraeliDatePicker} from '@/components/israeli-date-picker';
 import {ColorWheelPicker} from '@/components/color-wheel-picker';
-import {calendarOccurrence,weekEventSegments} from '@/lib/calendar-occurrence';
+import {calendarOccurrence} from '@/lib/calendar-occurrence';
 import {eventChipStyle} from '@/lib/event-colors';
 export {calendarOccurrence} from '@/lib/calendar-occurrence';
 
@@ -81,18 +81,14 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
    ...chosen.events.filter(event=>!event.system).map(event=>({id:event.id,title:String(event.title),time:String(event.time??''),notes:String(event.notes??''),checklist:eventChecklist(event),label:'אירוע',open:()=>openEvent(event)}))
  ].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
  return <><section className="calendar-panel" hidden={!visible}><div className="calendar-heading"><div><h2>לוח שנה חודשי</h2></div><div className="calendar-actions"><button className="button ghost" onClick={()=>{setMonth(today.slice(0,7));onSelectDate(today);}}>היום</button><button className="icon-button" aria-label="החודש הקודם" onClick={()=>move(-1)}><ChevronRight/></button><strong>{new Intl.DateTimeFormat('he-IL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${month}-01`))}</strong><button className="icon-button" aria-label="החודש הבא" onClick={()=>move(1)}><ChevronLeft/></button></div></div>
- <div className="calendar-grid"><div className="week-title">שבוע</div><div className="day-title"><span>ראשון</span><b>א׳</b></div><div className="day-title"><span>שני</span><b>ב׳</b></div><div className="day-title"><span>שלישי</span><b>ג׳</b></div><div className="day-title"><span>רביעי</span><b>ד׳</b></div><div className="day-title"><span>חמישי</span><b>ה׳</b></div><div className="day-title"><span>שישי</span><b>ו׳</b></div><div className="day-title"><span>שבת</span><b>ש׳</b></div>{weeks.map((week,w)=>{
- const segments=weekEventSegments(events,week);
- const lanes=Math.max(0,...segments.map(segment=>segment.lane+1));
- const detailsRow=lanes+3;
- return <div className="calendar-week" key={week[0]}>
-   <button className="week-number" style={{gridRow:`1 / ${detailsRow+1}`}}
+ <div className="calendar-grid"><div className="week-title">שבוע</div><div className="day-title"><span>ראשון</span><b>א׳</b></div><div className="day-title"><span>שני</span><b>ב׳</b></div><div className="day-title"><span>שלישי</span><b>ג׳</b></div><div className="day-title"><span>רביעי</span><b>ד׳</b></div><div className="day-title"><span>חמישי</span><b>ה׳</b></div><div className="day-title"><span>שישי</span><b>ו׳</b></div><div className="day-title"><span>שבת</span><b>ש׳</b></div>{weeks.map(week=><div className="calendar-week" key={week[0]}>
+   <button className="week-number"
      aria-label={`שבוע מ־${longDate.format(new Date(week[0]))}`} onClick={()=>onWeek(week[0])}>שבוע {sundayWeek(week[6])}</button>
    {week.map((date,index)=>{
      const items=dayItems(date);
-     const dailyEvents=items.events.filter(item=>!item.system&&(!item.endDate||String(item.endDate)<=String(item.date)));
+     const dailyEvents=items.events.filter(item=>!item.system);
      return <div className={`calendar-day ${date.slice(0,7)!==month?'outside':''} ${date===today?'today':''}`}
-       key={date} data-date={date} style={{gridColumn:index+2,gridRow:`1 / ${detailsRow+1}`,'--details-row':detailsRow} as React.CSSProperties}
+       key={date} data-date={date} style={{gridColumn:index+2,gridRow:1}}
        onDoubleClick={()=>openEvent(null,date)}>
        <button type="button" className="day-number" aria-label={longDate.format(new Date(date))}
          aria-current={date===today?'date':undefined} aria-pressed={date===selectedDate}
@@ -102,26 +98,21 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
        </div>
        <div className="calendar-day-items">
          {items.tasks.map(task=><button key={task.id} type="button" className="calendar-item task-item" onClick={()=>onTaskClick(task)}>
-           <bdi>{task.title}</bdi>{task.startTime&&<time dir="ltr">{task.startTime}</time>}
+           <bdi>{task.title}</bdi>
          </button>)}
          {dailyEvents.map(item=><button key={item.id} type="button" className="calendar-item event-item range-start range-end"
            style={eventChipStyle(String(item.color??'#813a40'))} onClick={()=>openEvent(item)}>
-           <bdi>{String(item.title)}</bdi>{item.time&&<time dir="ltr">{String(item.time)}</time>}
+           <bdi>{String(item.title)}</bdi>
          </button>)}
        </div>
      </div>;
    })}
-   {segments.map(segment=><button key={`${segment.item.id}-${segment.start}`} type="button" className="calendar-range-bar"
-     style={{...eventChipStyle(String(segment.item.color??'#813a40')),gridColumn:`${segment.start+2} / ${segment.end+3}`,gridRow:segment.lane+3}}
-     onClick={()=>openEvent(segment.item)}>
-     <bdi>{String(segment.item.title)}</bdi>{segment.item.time&&<time dir="ltr">{String(segment.item.time)}</time>}
-   </button>)}
- </div>})}</div>
+ </div>)}</div>
    <section className="date-agenda" aria-live="polite">
      <div className="date-agenda-heading"><h3>{longDate.format(new Date(selectedDate))}</h3><button type="button" className="button secondary agenda-tasks" onClick={onDayTasks}>משימות ליום הזה</button></div>
      {chosen.events.filter(event=>event.system).map(event=><p key={event.id} className="agenda-holiday">{String(event.title)}</p>)}
      {agenda.map(item=><button type="button" key={item.label+item.id} onClick={item.open}>
-       <time dir="ltr">{item.time||'—'}</time><strong>{item.title}</strong><small>{item.label}</small>
+       <strong>{item.title}</strong><small>{item.label}</small>
        {(item.notes||item.checklist.length>0)&&<span className="agenda-details">
          {item.notes&&<span className="agenda-notes">{item.notes}</span>}
          {item.checklist.map(entry=><span key={entry.id} className="agenda-checklist-item" data-done={entry.done}>

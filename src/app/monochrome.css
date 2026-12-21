@@ -44,7 +44,7 @@ body .tasks-workspace .calendar-panel {margin:0 0 18px;padding:clamp(10px,2vw,20
 .date-agenda {border-top:1px solid var(--line);padding-block:12px}
 .date-agenda h3 {font-size:1.1rem;margin:0 0 8px;color:var(--ink)}
 .date-agenda p {color:var(--muted);margin-block:8px}
-.date-agenda button {display:grid;grid-template-columns:3em minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:8px 0;min-height:44px;text-align:start;color:var(--ink);border:0;border-top:1px solid var(--line);background:transparent}
+.date-agenda button {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:8px 0;min-height:44px;text-align:start;color:var(--ink);border:0;border-top:1px solid var(--line);background:transparent}
 .date-agenda strong {overflow-wrap:anywhere}.date-agenda time,.date-agenda small {font-variant-numeric:tabular-nums;color:var(--muted)}
 .work-extra-tabs summary {cursor:pointer;color:var(--muted);background:transparent;border:1px solid var(--line);padding:8px;border-radius:8px;min-height:44px}
 @media(max-width:550px){
@@ -165,38 +165,32 @@ html:has(.workspace[data-appearance="light"]) .work-field :is(input,select,texta
 body .tasks-workspace :is(.calendar-day,.calendar-day.outside) {
   height:auto;
   min-height:0;
-  padding:0;
+  padding:2px 0 5px;
   background:var(--surface)!important;
   opacity:1;
 }
 .tasks-workspace .calendar-week > .calendar-day {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-rows:subgrid;
-  align-items:start;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:3px;
+  min-width:0;
 }
-.tasks-workspace .calendar-day > .day-number {grid-row:1;margin-block:5px 4px}
 .tasks-workspace .calendar-holidays,
 .tasks-workspace .calendar-day-items {
   display:grid;
   grid-template-columns:minmax(0,1fr);
-  align-content:start;
-  gap:4px;
+  gap:3px;
   height:auto;
   overflow:visible;
-  padding-inline:2px;
+  padding:0 2px;
 }
-.tasks-workspace .calendar-holidays {grid-row:2}
-.tasks-workspace .calendar-day-items {
-  grid-row:var(--details-row);
-  padding-block:4px 7px;
-  min-height:48px;
-}
+.tasks-workspace :is(.calendar-holidays,.calendar-day-items):empty {display:none}
 body .tasks-workspace .calendar-day:has(.day-number[aria-pressed=true]) {
   box-shadow:inset 0 0 0 2px var(--wine);
 }
 body .tasks-workspace .day-number {
-  flex:none;width:100%;min-width:0;height:29px;margin:0 0 4px;padding:0;
+  flex:none;width:100%;min-width:0;height:29px;margin:0;padding:0;
   border:0;border-radius:0;color:var(--ink);background:transparent;
   font-size:.875rem;cursor:pointer;
 }
@@ -205,7 +199,7 @@ body .tasks-workspace .day-number[aria-current=date] {color:var(--rose);font-wei
 body .tasks-workspace .day-number[aria-pressed=true] {color:white;background:var(--wine)}
 body .tasks-workspace .calendar-item.task-item {background:var(--surface-raised);color:var(--ink)}
 body .tasks-workspace .holiday-item {background:var(--surface-raised);color:var(--rose)}
-body .tasks-workspace .calendar-week :is(.calendar-item,.calendar-range-bar) {
+body .tasks-workspace .calendar-week .calendar-item {
   display:grid;
   grid-template-columns:minmax(0,1fr);
   align-content:start;
@@ -213,8 +207,8 @@ body .tasks-workspace .calendar-week :is(.calendar-item,.calendar-range-bar) {
   -webkit-appearance:none;
   box-sizing:border-box;
   height:auto;
-  min-height:26px;
-  padding:4px 2px;
+  min-height:23px;
+  padding:3px 2px;
   margin:0;
   border-radius:6px;
   text-align:center;
@@ -226,19 +220,12 @@ body .tasks-workspace .calendar-week :is(.calendar-item,.calendar-range-bar) {
   -webkit-line-clamp:unset;
 }
 body .tasks-workspace .calendar-week .calendar-item {width:100%}
-body .tasks-workspace .calendar-week .calendar-range-bar {margin:4px 2px 0}
-.calendar-week :is(.calendar-item,.calendar-range-bar) bdi {display:block;min-width:0}
-.calendar-week :is(.calendar-item,.calendar-range-bar) time {
-  display:block;
-  white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-  margin-block-start:2px;
-}
+.calendar-week .calendar-item bdi {display:block;min-width:0}
 body .tasks-workspace .date-agenda {margin-block-start:12px}
 .date-agenda-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .date-agenda-heading h3 {margin:0}
 .date-agenda .agenda-tasks {display:inline-flex;align-items:center;width:auto;padding:7px 10px;font-size:.8125rem}
-.date-agenda .agenda-details {grid-column:2/-1;display:grid;gap:5px;min-width:0;color:var(--muted)}
+.date-agenda .agenda-details {grid-column:1/-1;display:grid;gap:5px;min-width:0;color:var(--muted)}
 .agenda-notes {white-space:pre-wrap;overflow-wrap:anywhere}
 .agenda-checklist-item {display:flex;align-items:baseline;gap:6px}
 .agenda-checklist-item bdi {min-width:0;overflow-wrap:anywhere}
@@ -316,8 +303,6 @@ body .tasks-workspace .task-row>.row-actions .icon-button {min-width:44px;min-he
   .tasks-workspace .calendar-grid {--calendar-columns:28px repeat(7,minmax(0,1fr))}
   body .tasks-workspace .day-number {font-size:.8125rem}
   body .tasks-workspace .calendar-item {font-size:.625rem}
-  body .tasks-workspace .more-items {font-size:.625rem}
-  body .tasks-workspace .calendar-range-bar {font-size:.625rem;padding-inline:2px}
 }
 @media(max-width:440px) {
   body .tasks-workspace .task-row {grid-template-columns:auto minmax(0,1fr) auto!important}
