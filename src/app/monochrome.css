@@ -292,8 +292,33 @@ body .tasks-workspace .task-row>.row-actions .icon-button {min-width:44px;min-he
 .checklist-editor p {margin:0 0 8px;color:var(--muted);font-size:.875rem}
 .checklist-editor ul {padding:0;margin:0 0 10px;list-style:none;display:grid;gap:6px}
 .checklist-editor li,.checklist-add {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
-.modal .checklist-editor li label {display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin:0}
-.checklist-editor li label span {overflow-wrap:anywhere}
+.modal .checklist-editor li label {
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin:0;
+  cursor:pointer;
+}
+.modal .checklist-editor li input[type=checkbox] {
+  appearance:auto;
+  -webkit-appearance:auto;
+  inline-size:22px;
+  block-size:22px;
+  min-block-size:0;
+  margin:0;
+  padding:0;
+  accent-color:var(--wine);
+}
+.checklist-editor li label span {
+  color:var(--ink);
+  font-size:.9375rem;
+  line-height:1.45;
+  text-align:right;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
 .checklist-editor li input:checked + span {text-decoration:line-through;color:var(--muted)}
 .checklist-editor .icon-button {width:44px;height:44px}
 .modal .checklist-add input {margin:0!important;min-width:0}

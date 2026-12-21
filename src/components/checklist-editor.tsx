@@ -16,14 +16,14 @@ export function ChecklistEditor({items, onChange, disabled=false}: {
     onChange([...items, {id: crypto.randomUUID(), text: draft.trim(), done: false}]);
     setDraft('');
   }
-  return <fieldset className="checklist-editor" disabled={disabled}>
+  return <fieldset className="checklist-editor" dir="rtl" disabled={disabled}>
     <legend>רשימת הכנה</legend>
     {items.length > 0 && <>
       <p role="status">{items.filter(item => item.done).length} מתוך {items.length} הושלמו</p>
       <ul>{items.map(item => <li key={item.id}>
         <label><input type="checkbox" checked={item.done} onChange={event =>
           onChange(items.map(entry => entry.id === item.id ? {...entry, done: event.target.checked} : entry))
-        }/><span>{item.text}</span></label>
+        }/><span dir="auto">{item.text}</span></label>
         <button type="button" className="icon-button" aria-label={'הסרת ' + item.text}
           onClick={() => onChange(items.filter(entry => entry.id !== item.id))}><X size={16}/></button>
       </li>)}</ul>
