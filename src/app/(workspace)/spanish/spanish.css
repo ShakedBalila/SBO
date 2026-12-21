@@ -1,0 +1,29 @@
+
+.spanish-module{max-width:920px;margin:auto;padding:0 0 24px;min-width:0}
+.spanish-module .page-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.spanish-module .page-heading p,.spanish-module small{color:var(--muted)}
+.spanish-module :is(h2,h3,h4,p){margin-block:0}
+.spanish-module :is(.spanish-block,.spanish-prefs,.spanish-expression){display:grid;gap:12px;min-width:0}
+.spanish-module .spanish-prefs{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:8px 14px}
+.spanish-prefs label{display:grid;gap:6px;min-width:0}
+.spanish-prefs :is(small,.spanish-options){grid-column:1/-1}
+.spanish-module :is(select,input[type=search]){min-width:0;width:100%;min-height:44px;padding:0 8px;line-height:normal;font-size:1rem}
+.spanish-options,.spanish-toolbar,.spanish-actions,.spanish-alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.spanish-options label{display:flex;align-items:center;min-height:44px;gap:6px}
+.spanish-options input[type=checkbox]{inline-size:20px;block-size:20px;flex:none}
+.spanish-toolbar{margin-block:8px 14px}
+.spanish-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:14px}
+.spanish-module .spanish-section-grid button{min-width:0;display:grid;gap:5px;justify-items:start;align-content:start;min-height:72px;padding:12px;border:1px solid var(--line);color:var(--ink);text-align:start;white-space:normal}
+.spanish-section-grid button svg{color:var(--gold)}
+.spanish-module .spanish-expression{border:1px solid var(--line);border-radius:12px;padding:12px}
+.spanish-module .spanish-line{text-align:left;overflow-wrap:anywhere}
+.spanish-module details{min-width:0}
+.spanish-module summary{display:list-item;cursor:pointer;min-height:44px;padding-block:10px}
+.spanish-module details[open]>:not(summary){margin-block:8px}
+.spanish-module .button{min-height:44px;max-width:100%;white-space:normal}
+.spanish-choice-list{display:grid;gap:8px}
+.spanish-choice-list>div{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.spanish-recorder{display:grid;justify-items:start;gap:8px}
+.spanish-recorder audio{max-width:100%;width:100%}
+.spanish-module .spanish-example{border:1px solid var(--line);padding-inline:8px;border-radius:8px}
+@media(min-width:700px){.spanish-section-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

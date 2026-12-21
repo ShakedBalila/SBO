@@ -31,9 +31,29 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     }
     for(const width of [320,375,390,430]){
       await page.setViewportSize({width,height:844});
-      await expect(bar.locator("a,button")).toHaveText(["משימות","מים","רכב","סרטים","עוד"]);
+      await expect(bar.locator("a,button")).toHaveText(["משימות","מים","רכב","סרטים","ספרדית","עוד"]);
       expect(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     }
+    await page.setViewportSize({width:320,height:740});
+    const moreButton=bar.getByRole("button",{name:"עוד מודולים והגדרות"});
+    const more=page.getByRole("dialog",{name:"עוד",exact:true});
+    await moreButton.click();
+    await expect(more).toBeVisible();
+    expect(Math.round((await more.boundingBox())!.width)).toBe(320);
+    await expect(more.getByRole("heading",{level:3})).toHaveText(["פעילויות","חשבון וכלים"]);
+    await expect(more.getByRole("link")).toHaveCount(9);
+    await expect(more.locator('a:is([href="/tasks"],[href="/water"],[href="/car"])')).toHaveCount(0);
+    await expect(more.getByRole("link",{name:"ניהול התראות"})).toHaveAttribute("href","/notifications");
+    await page.locator("html").evaluate(element=>element.setAttribute("data-text-scale","200"));
+    expect(await more.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    await page.locator("html").evaluate(element=>element.removeAttribute("data-text-scale"));
+    await page.screenshot({path:"test-results/more-menu-320.png"});
+    await page.mouse.click(5,5);
+    await expect(more).toBeHidden();
+    await moreButton.click();
+    await more.getByRole("link",{name:"הגדרות",exact:true}).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(more).toBeHidden();
     await bar.locator('a[href="/movies"]').click();
     await expect(page.locator(".cinema-rotor:visible")).toBeVisible();
     await expect(bar.locator('[aria-current="page"]')).toHaveText("סרטים");

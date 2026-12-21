@@ -45,6 +45,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   settings UserSettings?
+  spanishStudy SpanishStudy?
   sessions Session[]
   tasks Task[]
   taskEvents TaskEvent[]
@@ -705,4 +706,12 @@ model WorkContractVersion {
   contract Json
   createdAt DateTime @default(now())
   @@unique([employmentId,effectiveFrom])
+}
+
+model SpanishStudy {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferences Json @default("{}")
+  saved String[] @default([])
+  progress Json @default("{}")
 }

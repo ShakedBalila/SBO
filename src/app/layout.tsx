@@ -17,6 +17,7 @@ import "./workouts.css";
 import "./v5.css";
 import "./v6.css";
 import "./monochrome.css";
+import "./more-menu.css";
 import { PwaRegister } from '@/components/pwa-register';
 export const metadata: Metadata = {
   title: "SBO · סביבת העבודה שלך",

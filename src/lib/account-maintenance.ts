@@ -11,7 +11,7 @@ export async function purgeExpiredAccounts(now=new Date()){
   if(!user)return;
   await tx.$executeRaw`DELETE FROM "PushDelivery" WHERE "subscriptionId" IN (SELECT id FROM "PushSubscription" WHERE "userId"=${user.id})`;
   // Fixed identifiers only; user input is always a bound parameter. Child rows precede parents.
-  for(const table of ['FoodPhoto','FoodPhotoDraft','WorkExpense','WorkDocument','WorkEntry','WorkTrip','WorkContractVersion','Employment','WorkSettings','WorkoutSession','WorkoutLink','WorkoutPlan','WorkoutExercise','FuelEntry','VehiclePolicy','VehicleReminder','VehicleExpense','Vehicle','TaskEvent','Task','CalendarEvent','EventType','NutritionEntry','UserFood','FoodPreference','PersonalRecipe','WaterEntry','PushSubscription','Session','ReminderOverride','AccountToken','AccountIdentity','OAuthAttempt','UserSettings','AuditEvent']){
+  for(const table of ['SpanishStudy','FoodPhoto','FoodPhotoDraft','WorkExpense','WorkDocument','WorkEntry','WorkTrip','WorkContractVersion','Employment','WorkSettings','WorkoutSession','WorkoutLink','WorkoutPlan','WorkoutExercise','FuelEntry','VehiclePolicy','VehicleReminder','VehicleExpense','Vehicle','TaskEvent','Task','CalendarEvent','EventType','NutritionEntry','UserFood','FoodPreference','PersonalRecipe','WaterEntry','PushSubscription','Session','ReminderOverride','AccountToken','AccountIdentity','OAuthAttempt','UserSettings','AuditEvent']){
    await tx.$executeRawUnsafe(`DELETE FROM "${table}" WHERE "userId"=$1`,user.id);
   }
   await tx.invitation.deleteMany({where:{email:user.email}});
