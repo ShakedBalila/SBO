@@ -286,3 +286,18 @@ body .tasks-workspace .task-row>.row-actions .icon-button {min-width:44px;min-he
   color:var(--ink);
 }
 .push-connection-notice a {color:var(--rose);text-decoration:underline;padding:.25rem 0}
+
+
+.modal .checklist-editor {margin-block:16px 0;padding:12px;min-width:0}
+.checklist-editor p {margin:0 0 8px;color:var(--muted);font-size:.875rem}
+.checklist-editor ul {padding:0;margin:0 0 10px;list-style:none;display:grid;gap:6px}
+.checklist-editor li,.checklist-add {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.modal .checklist-editor li label {display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin:0}
+.checklist-editor li label span {overflow-wrap:anywhere}
+.checklist-editor li input:checked + span {text-decoration:line-through;color:var(--muted)}
+.checklist-editor .icon-button {width:44px;height:44px}
+.modal .checklist-add input {margin:0!important;min-width:0}
+.checklist-add .button {min-height:48px;padding-inline:10px}
+
+.calendar-reminder-toast {position:fixed;inset:calc(65px + env(safe-area-inset-top)) 12px auto;z-index:1001;width:min(calc(100% - 24px),420px);margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.calendar-reminder-toast button {flex:none;min-width:44px;min-height:44px;background:transparent;border:0;color:inherit;font-size:1.3rem}

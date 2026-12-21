@@ -1,12 +1,11 @@
 import {purgeExpiredAccounts} from '@/lib/account-maintenance';
 import {sendPush,type PushTarget} from '@/lib/push-delivery';
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import webpush from "web-push";
 import { db } from "@/lib/db";
 import { waterReminderDue } from "@/lib/water-reminders";
-import { getIsraelFuelPrice } from "@/lib/fuel-price";
 import { vehicleReminderDue } from "@/lib/vehicle-reminders";
-import {notificationDiagnosticLocal,notificationIsDue,notificationLocalParts,scheduledNotification,recentNotificationSlots} from '@/lib/notification-schedule';
+import {notificationDiagnosticLocal,notificationIsDue,notificationLocalParts,scheduledNotification,recentNotificationSlots,calendarReminderGraceMs,calendarReminderKey} from '@/lib/notification-schedule';
 
 import {expireFoodPhotoDrafts} from '@/lib/food-photo-maintenance';
 
@@ -19,17 +18,55 @@ async function deliver(subscriptions:PushTarget[],occurrenceKey:string,payload:o
 
 export async function POST(request:Request){
   if(!process.env.DISPATCH_SECRET||request.headers.get("authorization")!==`Bearer ${process.env.DISPATCH_SECRET}`)return NextResponse.json({error:"Unauthorized"},{status:401});
-  await purgeExpiredAccounts();
   const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,privateKey=process.env.VAPID_PRIVATE_KEY;
   if(!publicKey||!privateKey)return NextResponse.json({error:"Push keys are not configured"},{status:503});
   const current=new Date(),monthStart=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth(),1));
-  await expireFoodPhotoDrafts();
-  await getIsraelFuelPrice();
-  await db.task.deleteMany({where:{deletedAt:{lt:monthStart}}});
+  after(async () => {
+    const maintenance = await Promise.allSettled([
+      purgeExpiredAccounts(),
+      expireFoodPhotoDrafts(),
+      db.task.deleteMany({where:{deletedAt:{lt:monthStart}}}),
+    ]);
+    if (maintenance.some(result => result.status === 'rejected')) console.error('SBO reminder maintenance failed');
+  });
   webpush.setVapidDetails("mailto:sbo.notifications@gmail.com",publicKey,privateKey);
   const now=Date.now(),users=await db.user.findMany({where:{status:'active',settings:{notificationsEnabled:true},pushSubscriptions:{some:{enabled:true}}},include:{settings:true,pushSubscriptions:{where:{enabled:true}},tasks:{where:{deletedAt:null,reminderMinutes:{not:null},startTime:{not:null},status:{notIn:["DONE","CANCELLED"]}}},calendarEvents:{where:{reminderMinutes:{not:null},time:{not:null}}},vehicleExpenses:{where:{vehicle:{archivedAt:null},nextServiceDate:{not:null},reminderDays:{not:null}},include:{vehicle:{select:{name:true,remindersResumedAt:true}}}},vehiclePolicies:{where:{vehicle:{archivedAt:null},reminderDays:{not:null}},include:{vehicle:{select:{name:true,remindersResumedAt:true}}}},vehicleReminders:{where:{vehicle:{archivedAt:null},type:"Test",expiryDate:{not:null},reminderDays:{not:null}},include:{vehicle:{select:{name:true,remindersResumedAt:true}}}}}});
   let sent=0;
-  for(const user of users){const overrides=await db.reminderOverride.findMany({where:{userId:user.id}});const suppressed=(source:string,id:string,scheduledAt?:Date)=>overrides.some(o=>o.source===source&&o.sourceId===id&&(!o.enabled||Boolean(scheduledAt&&o.resumedAt&&scheduledAt<o.resumedAt)));const zone=user.settings?.timezone??"Asia/Jerusalem",parts=notificationLocalParts(new Date(now),zone),today=`${parts.year}-${parts.month}-${parts.day}`;const items=[...user.tasks.filter(t=>t.startDate&&t.startTime&&t.reminderMinutes!==null).map(t=>({kind:"task",id:t.id,title:t.title,start:t.startDate!.toISOString().slice(0,10),end:t.endDate?.toISOString().slice(0,10),time:t.startTime!,reminder:t.reminderMinutes!,recurrence:t.recurrence,days:t.recurrenceDays,until:t.recurrenceUntil?.toISOString().slice(0,10)})),...user.calendarEvents.filter(e=>e.time&&e.reminderMinutes!==null).map(e=>({kind:"event",id:e.id,title:e.title,start:e.date.toISOString().slice(0,10),end:e.endDate?.toISOString().slice(0,10),time:e.time!,reminder:e.reminderMinutes!,recurrence:e.recurrence,days:e.recurrenceDays,until:e.recurrenceUntil?.toISOString().slice(0,10)}))];for(const item of items){if(suppressed(item.kind,item.id))continue;for(let ahead=0;ahead<=7;ahead++){const date=shift(today,ahead);if(!occurs(item,date))continue;const scheduledAt=scheduledNotification({date,time:item.time,timeZone:zone,leadMinutes:item.reminder});if(!notificationIsDue(new Date(now),scheduledAt)||suppressed(item.kind,item.id,scheduledAt))continue;const occurrenceKey=`${item.kind}:${item.id}:${date}`;sent+=await deliver(user.pushSubscriptions,occurrenceKey,{title:'SBO · תזכורת אישית',body:'פתח את SBO לצפייה בפרטים',url:'/tasks'},{scheduledAt,localDue:notificationDiagnosticLocal(date,item.time,zone,item.reminder),timeZone:zone,source:item.kind,leadMinutes:item.reminder});}}
+  for(const user of users){const overrides=await db.reminderOverride.findMany({where:{userId:user.id}});const suppressed=(source:string,id:string,scheduledAt?:Date)=>overrides.some(o=>o.source===source&&o.sourceId===id&&(!o.enabled||Boolean(scheduledAt&&o.resumedAt&&scheduledAt<o.resumedAt)));const zone=user.settings?.timezone??"Asia/Jerusalem",parts=notificationLocalParts(new Date(now),zone),today=`${parts.year}-${parts.month}-${parts.day}`;const items=[...user.tasks.filter(t=>t.startDate&&t.startTime&&t.reminderMinutes!==null).map(t=>({kind:"task",id:t.id,title:t.title,start:t.startDate!.toISOString().slice(0,10),end:t.endDate?.toISOString().slice(0,10),time:t.startTime!,reminder:t.reminderMinutes!,recurrence:t.recurrence,days:t.recurrenceDays,until:t.recurrenceUntil?.toISOString().slice(0,10)})),...user.calendarEvents.filter(e=>e.time).map(e=>({kind:"event",id:e.id,title:e.title,start:e.date.toISOString().slice(0,10),end:e.endDate?.toISOString().slice(0,10),time:e.time!,reminder:e.reminderMinutes??0,recurrence:e.recurrence,days:e.recurrenceDays,until:e.recurrenceUntil?.toISOString().slice(0,10)}))];
+    for (const item of items) {
+      if (suppressed(item.kind,item.id)) continue;
+      for (let ahead=-1; ahead<=7; ahead++) {
+        const date=shift(today,ahead);
+        if (!occurs(item,date)) continue;
+        const scheduledAt=scheduledNotification({date,time:item.time,timeZone:zone,leadMinutes:item.reminder});
+        if (!notificationIsDue(new Date(now),scheduledAt,calendarReminderGraceMs) || suppressed(item.kind,item.id,scheduledAt)) continue;
+        const legacyKey=`${item.kind}:${item.id}:${date}`;
+        const occurrenceKey=calendarReminderKey(item.kind,item.id,date,scheduledAt);
+        // Older deployments used only the event date. Preserve deduplication for
+        // an already delivered slot while allowing an explicit new alarm time.
+        const previous=await db.pushDelivery.findMany({
+          where:{occurrenceKey:legacyKey,scheduledAtUtc:scheduledAt,subscriptionId:{in:user.pushSubscriptions.map(sub=>sub.id)}},
+          select:{subscriptionId:true},
+        });
+        const delivered=new Set(previous.map(row=>row.subscriptionId));
+        for (const sub of user.pushSubscriptions) {
+          if (delivered.has(sub.id)) continue;
+          const ok = await sendPush(sub,occurrenceKey,{
+            title:item.title,
+            body:'',
+            url:'/tasks',
+            tag:occurrenceKey,
+          },{
+            scheduledAt,
+            localDue:notificationDiagnosticLocal(date,item.time,zone,item.reminder),
+            timeZone:zone,
+            source:item.kind,
+            leadMinutes:item.reminder,
+          },false,undefined,calendarReminderGraceMs);
+          if (ok) sent++;
+        }
+      }
+    }
 
     const settings=user.settings;
     const recent=recentNotificationSlots(new Date(now),zone);

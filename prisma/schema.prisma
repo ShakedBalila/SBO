@@ -145,6 +145,7 @@ model Task {
   color String? @db.VarChar(7)
   category String? @db.VarChar(80)
   showOnCalendar Boolean @default(false)
+  checklist Json @default("[]")
   reminderMinutes Int?
   seriesId String?
   completedAt DateTime?
@@ -444,6 +445,7 @@ model CalendarEvent {
   recurrence Recurrence @default(NONE)
   recurrenceDays Int[] @default([])
   recurrenceUntil DateTime? @db.Date
+  checklist Json @default("[]")
   reminderMinutes Int?
   notes String @default("") @db.VarChar(2000)
   createdAt DateTime @default(now())

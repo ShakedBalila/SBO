@@ -41,3 +41,9 @@ export function recentNotificationSlots(now:Date,timeZone:string){
  }
  return [...slots.values()];
 }
+
+export const calendarReminderGraceMs = 5 * 60_000;
+
+export function calendarReminderKey(kind:string,id:string,date:string,scheduledAt:Date){
+  return `${kind}:${id}:${date}:${scheduledAt.toISOString()}`;
+}

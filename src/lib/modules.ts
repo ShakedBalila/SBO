@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { checklistSchema } from './checklist.ts';
 export const recordDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
@@ -54,7 +55,8 @@ export const eventInput = z.object({
   recurrenceDays: z.array(z.number().int().min(0).max(6)).max(7).default([]),
   recurrenceUntil: recordDate.nullable().default(null),
   reminderMinutes: z.number().int().min(0).max(10080).nullable().default(null),
-  notes: z.string().trim().max(2000).default('')
+  notes: z.string().trim().max(2000).default(''),
+  checklist: checklistSchema.optional()
 }).strict()
   .refine(value => !value.endDate || value.endDate >= value.date, 'תאריך הסיום חייב להיות לאחר תאריך ההתחלה.')
   .refine(value => value.recurrence !== 'CUSTOM' || value.recurrenceDays.length > 0, 'יש לבחור לפחות יום אחד לחזרתיות מותאמת.');

@@ -6,12 +6,22 @@ import {pushCapabilities,syncPushConnection} from '@/lib/push-client';
 export function AccountBoundary({userId,textScale,reducedMotion,notificationsEnabled}:{userId:string;textScale:number;reducedMotion:boolean;notificationsEnabled:boolean}){
  const pathname=usePathname();
  const [deviceIssue,setDeviceIssue]=useState('');
+ const [reminder,setReminder]=useState('');
  useEffect(()=>{
   document.documentElement.style.setProperty('--user-text-scale',String(textScale/100));
   document.documentElement.dataset.reduceMotion=String(reducedMotion);
   document.documentElement.dataset.textScale=String(textScale);
   window.dispatchEvent(new Event('sbo-display-change'));
   const controller=new AbortController();
+  const workers=navigator.serviceWorker;
+  let reminderTimeout:ReturnType<typeof setTimeout>|undefined;
+  function receiveReminder(event:MessageEvent) {
+    if(!workers?.controller||event.source!==workers.controller||event.data?.type!=='SBO_REMINDER_DISPLAYED'||typeof event.data.title!=='string')return;
+    setReminder(event.data.title);
+    clearTimeout(reminderTimeout);
+    reminderTimeout=setTimeout(()=>setReminder(''),8000);
+  }
+  workers?.addEventListener?.('message',receiveReminder);
   async function checkDevice(){
    const caps=pushCapabilities();
    const isInstalledPhone=caps.ios&&caps.standalone&&notificationsEnabled;
@@ -67,6 +77,8 @@ export function AccountBoundary({userId,textScale,reducedMotion,notificationsEna
   void check();
   return()=>{
    window.removeEventListener('sbo-push-device-updated',deviceUpdated);
+   workers?.removeEventListener?.('message',receiveReminder);
+   clearTimeout(reminderTimeout);
    channel?.close();
    controller.abort();
    clearInterval(timer);
@@ -75,6 +87,8 @@ export function AccountBoundary({userId,textScale,reducedMotion,notificationsEna
    document.removeEventListener('visibilitychange',check);
   };
  },[userId,textScale,reducedMotion,notificationsEnabled]);
- if(pathname!=='/tasks'||!notificationsEnabled||!deviceIssue)return null;
- return <p className="push-connection-notice" role="status"><span>{deviceIssue}</span><Link href="/notifications">בדיקת התראות</Link></p>;
+ return <>
+  {pathname==='/tasks'&&notificationsEnabled&&deviceIssue&&<p className="push-connection-notice" role="status"><span>{deviceIssue}</span><Link href="/notifications">בדיקת התראות</Link></p>}
+  {notificationsEnabled&&reminder&&<div className="calendar-reminder-toast" role="status"><span>{reminder}</span><button type="button" aria-label="סגירת תזכורת" onClick={()=>setReminder('')}>×</button></div>}
+ </>;
 }

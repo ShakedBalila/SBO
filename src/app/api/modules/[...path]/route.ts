@@ -47,7 +47,7 @@ async function handle(request: Request, context: Context) {
     }
     const reminderSource:Record<string,string>={events:'event',policies:'policy',reminders:'test',expenses:'service'};
     let reminderChanged=false;
-    if(id&&!deleting&&reminderSource[kind]){const previous=kind==='events'?await db.calendarEvent.findFirst({where:{id,userId:user.id}}):kind==='policies'?await db.vehiclePolicy.findFirst({where:{id,userId:user.id}}):kind==='reminders'?await db.vehicleReminder.findFirst({where:{id,userId:user.id}}):await db.vehicleExpense.findFirst({where:{id,userId:user.id}});if(previous)reminderChanged=['reminderMinutes','reminderDays','reminderTime'].some(key=>key in input&&input[key]!==Reflect.get(previous,key));}
+    if(id&&!deleting&&reminderSource[kind]){const previous=kind==='events'?await db.calendarEvent.findFirst({where:{id,userId:user.id}}):kind==='policies'?await db.vehiclePolicy.findFirst({where:{id,userId:user.id}}):kind==='reminders'?await db.vehicleReminder.findFirst({where:{id,userId:user.id}}):await db.vehicleExpense.findFirst({where:{id,userId:user.id}});if(previous)reminderChanged=['reminderMinutes','reminderDays','reminderTime',...(kind==='events'?['time','date']:[])].some(key=>{const old=Reflect.get(previous,key);return key in input&&input[key]!==(old instanceof Date?old.toISOString().slice(0,10):old);});}
     const where = { id, userId: user.id };
     // Every branch scopes record access and mutation to the signed-in owner.
     let count = 1;

@@ -14,7 +14,7 @@ self.addEventListener('push',event=>{event.waitUntil((async()=>{
   if(response.status===401){await writePushState(null);return;}
   if(!response.ok)throw new Error('Session service unavailable');
   const current=await response.json();if(current.sessionId!==data.sessionId)return;
-  await writePushState({...current,sessionExpiresAt:current.expiresAt});
+  await writePushState({...current,sessionExpiresAt:current.expiresAt}).catch(()=>{});
   if(!current.notificationsEnabled&&!data.manualTest){await receipt(data,'ACCOUNT_PAUSED');return;}
  }catch{
   // A temporary network failure must not silently discard a valid, opted-in push.
@@ -24,7 +24,12 @@ self.addEventListener('push',event=>{event.waitUntil((async()=>{
   offline=true;
  }
  try{
-  await self.registration.showNotification(offline?'SBO':data.title||'SBO',{body:offline?'יש עדכון מ־SBO. פתח את האתר לצפייה.':data.body||'',icon:'/sbo-icon-192.png',badge:'/sbo-icon-192.png',tag:data.tag||data.title,data:{url:typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//')?data.url:'/'}});
+  await self.registration.showNotification(offline?'SBO':data.title||'SBO',{body:offline?'יש עדכון מ־SBO. פתח את האתר לצפייה.':data.body??'',icon:'/sbo-icon-192.png',badge:'/sbo-icon-192.png',tag:data.tag||data.title,data:{url:typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//')?data.url:'/'}});
+  if(!offline&&!data.manualTest){
+   const clients=await self.clients.matchAll({type:'window'}).catch(()=>[]);
+   const active=clients.find(client=>client.visibilityState==='visible'&&client.focused);
+   active?.postMessage({type:'SBO_REMINDER_DISPLAYED',title:data.title});
+  }
   await receipt(data,'DISPLAYED');
  }catch{await receipt(data,'DISPLAY_FAILED');}
 })());});
