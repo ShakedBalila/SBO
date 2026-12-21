@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { checklistLimit, checklistTextLimit, type ChecklistItem } from '@/lib/checklist';
 
 export function ChecklistEditor({items, onChange, disabled=false}: {
@@ -21,9 +21,11 @@ export function ChecklistEditor({items, onChange, disabled=false}: {
     {items.length > 0 && <>
       <p role="status">{items.filter(item => item.done).length} מתוך {items.length} הושלמו</p>
       <ul>{items.map(item => <li key={item.id}>
-        <label><input type="checkbox" checked={item.done} onChange={event =>
-          onChange(items.map(entry => entry.id === item.id ? {...entry, done: event.target.checked} : entry))
-        }/><span dir="auto">{item.text}</span></label>
+        <button type="button" className="checklist-item-toggle" role="checkbox" aria-checked={item.done}
+          onClick={() => onChange(items.map(entry => entry.id === item.id ? {...entry, done: !entry.done} : entry))}>
+          <span className="checklist-item-box" aria-hidden="true">{item.done && <Check size={15}/>}</span>
+          <bdi className="checklist-item-text">{item.text}</bdi>
+        </button>
         <button type="button" className="icon-button" aria-label={'הסרת ' + item.text}
           onClick={() => onChange(items.filter(entry => entry.id !== item.id))}><X size={16}/></button>
       </li>)}</ul>

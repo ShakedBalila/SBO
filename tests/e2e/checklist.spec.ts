@@ -24,37 +24,39 @@ test('events and tasks persist checklist items, completion, and the chosen event
    const entry=modal.getByLabel('פריט להכנה',{exact:true});
    await entry.fill('לצום');
    await entry.press('Enter');
-   await entry.fill('להביא הפניה');
+   await entry.fill('להביא הפניה ואת תוצאות הבדיקות הקודמות');
    await modal.getByRole('button',{name:'הוספה',exact:true}).click();
    for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
-    const row=modal.locator('.checklist-editor li').first();
+    const row=modal.locator('.checklist-editor li').nth(1);
     await row.scrollIntoViewIfNeeded();
     expect(await row.evaluate(element=>{
-      const input=element.querySelector('input')!.getBoundingClientRect();
-      const label=element.querySelector('label span')!.getBoundingClientRect();
-      const remove=element.querySelector('button')!.getBoundingClientRect();
-      return input.width<=24 && input.height<=24 &&
-        input.left>=label.right && label.left>=remove.right && label.width>=100;
+      const box=element.querySelector('.checklist-item-box')!.getBoundingClientRect();
+      const text=element.querySelector('.checklist-item-text')!.getBoundingClientRect();
+      const remove=element.querySelector('.icon-button')!.getBoundingClientRect();
+      return box.width===24 && box.height===24 && box.right===element.getBoundingClientRect().right &&
+        box.left>=text.right && text.left>=remove.right && text.width>=120;
     })).toBe(true);
    }
-   await modal.getByRole('checkbox',{name:'לצום',exact:true}).check();
+   await modal.getByRole('checkbox',{name:'לצום',exact:true}).focus();
+   await page.keyboard.press('Space');
+   await expect(modal.getByRole('checkbox',{name:'לצום',exact:true})).toBeChecked();
    await expect(modal.getByRole('status')).toHaveText('1 מתוך 2 הושלמו');
    await modal.getByRole('button',{name:save,exact:true}).click();
    await expect(modal).toHaveCount(0);
    await page.reload();
    await page.locator('.date-agenda').getByText(title,{exact:true}).click();
    await expect(modal.getByRole('checkbox',{name:'לצום',exact:true})).toBeChecked();
-   await expect(modal.getByRole('checkbox',{name:'להביא הפניה',exact:true})).not.toBeChecked();
+   await expect(modal.getByRole('checkbox',{name:'להביא הפניה ואת תוצאות הבדיקות הקודמות',exact:true})).not.toBeChecked();
    if(kind==='אירוע')await expect(modal.getByLabel('שעת התראה',{exact:true})).toHaveValue('07:45');
-   await modal.getByRole('button',{name:'הסרת להביא הפניה',exact:true}).click();
+   await modal.locator('.checklist-editor').screenshot({path:'test-results/checklist-'+(kind==='אירוע'?'event':'task')+'.png'});
+   await modal.getByRole('button',{name:'הסרת להביא הפניה ואת תוצאות הבדיקות הקודמות',exact:true}).click();
    await modal.getByRole('button',{name:save,exact:true}).click();
    await expect(modal).toHaveCount(0);
    await page.reload();
    await page.locator('.date-agenda').getByText(title,{exact:true}).click();
    await expect(modal.getByRole('status')).toHaveText('1 מתוך 1 הושלמו');
-   await expect(modal.getByRole('checkbox',{name:'להביא הפניה',exact:true})).toHaveCount(0);
-   await modal.locator('.checklist-editor').screenshot({path:'test-results/checklist-'+(kind==='אירוע'?'event':'task')+'.png'});
+   await expect(modal.getByRole('checkbox',{name:'להביא הפניה ואת תוצאות הבדיקות הקודמות',exact:true})).toHaveCount(0);
    await modal.getByRole('button',{name:'ביטול',exact:true}).click();
   }
   const event=(await db.query('SELECT time,"reminderMinutes" FROM "CalendarEvent" WHERE "userId"=(SELECT id FROM "User" WHERE email=$1)',[email])).rows[0];
