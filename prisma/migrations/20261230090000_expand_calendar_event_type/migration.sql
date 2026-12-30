@@ -1,0 +1,1 @@
+ALTER TABLE "CalendarEvent" ALTER COLUMN "type" TYPE VARCHAR(80);

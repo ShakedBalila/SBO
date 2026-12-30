@@ -43,7 +43,7 @@ const recurrence = z.enum(['NONE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'CUST
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'יש לבחור צבע תקין.').transform(value=>value.toLowerCase());
 export const eventInput = z.object({
   title: z.string().trim().min(1).max(200),
-  type: z.string().trim().min(1).max(30).default('אחר'),
+  type: z.string().trim().min(1).max(80).default('אחר'),
   date: recordDate,
   endDate: recordDate.nullable().default(null),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().default(null),

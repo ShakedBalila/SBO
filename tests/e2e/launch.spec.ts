@@ -35,6 +35,31 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
       expect(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     }
     await page.setViewportSize({width:320,height:740});
+    const eventName="פגישת מעקב קבועה עם צוות הפרויקט בתל אביב";
+    const eventBankButton=page.getByRole("button",{name:"בנק אירועים",exact:true});
+    const eventBank=page.getByRole("dialog",{name:"בנק אירועים",exact:true});
+    const actions=page.locator(".time-primary-actions");
+    expect(await actions.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    await eventBankButton.click();
+    await expect(eventBank).toBeVisible();
+    await eventBank.getByLabel("שם האירוע",{exact:true}).fill(eventName);
+    await eventBank.getByRole("button",{name:"יצירה",exact:true}).click();
+    await expect(eventBank.getByText(eventName,{exact:true})).toBeVisible();
+    await eventBank.getByRole("button",{name:"סגירה",exact:true}).click();
+    await page.getByRole("button",{name:"יצירת אירוע",exact:true}).click();
+    const eventEditor=page.locator(".event-editor-modal[open]");
+    const selected=await eventEditor.getByLabel("יצירה מהירה מסוג אירוע").selectOption({label:eventName});
+    await expect(eventEditor.getByLabel("שם אירוע",{exact:true})).toHaveValue(eventName);
+    await expect(eventEditor.getByLabel("קטגוריה / סוג",{exact:true})).toHaveValue(eventName);
+    await eventEditor.getByRole("button",{name:"שמירת אירוע",exact:true}).click();
+    await expect(eventEditor).toBeHidden();
+    const saved=await db.query('SELECT title, type FROM "CalendarEvent" WHERE "eventTypeId"=$1',selected);
+    expect(saved.rows).toEqual([{title:eventName,type:eventName}]);
+    await page.getByRole("group",{name:"תצוגה"}).getByRole("button",{name:/משימות/}).click();
+    await eventBankButton.click();
+    await expect(eventBank.getByText(eventName,{exact:true})).toBeVisible();
+    await eventBank.getByRole("button",{name:"סגירה",exact:true}).click();
+
     const moreButton=bar.getByRole("button",{name:"עוד מודולים והגדרות"});
     const more=page.getByRole("dialog",{name:"עוד",exact:true});
     await moreButton.click();

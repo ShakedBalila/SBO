@@ -35,7 +35,7 @@ body .tasks-workspace {max-width:1120px;margin-inline:auto}
 body .tasks-workspace .compact-heading {text-align:start;padding-block:12px;margin:0}
 body .tasks-workspace .compact-heading h1 {font-size:clamp(1.75rem,4vw,2.5rem);text-align:start}
 body .tasks-workspace .time-primary-actions {
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:32rem;margin:6px 0 14px;gap:8px
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:38rem;margin:6px 0 14px;gap:8px
 }
 body .tasks-workspace .calendar-panel {margin:0 0 18px;padding:clamp(10px,2vw,20px);border-radius:12px}
 .tasks-workspace .calendar-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}

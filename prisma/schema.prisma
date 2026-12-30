@@ -434,7 +434,7 @@ model CalendarEvent {
   userId String
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   title String @db.VarChar(200)
-  type String @default("Other") @db.VarChar(30)
+  type String @default("Other") @db.VarChar(80)
   date DateTime @db.Date
   endDate DateTime? @db.Date
   time String? @db.VarChar(5)

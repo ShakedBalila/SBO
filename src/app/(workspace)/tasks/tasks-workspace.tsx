@@ -111,7 +111,11 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
 
   return <div className="tasks-workspace">
     <header className="page-heading compact-heading"><div><h1>משימות ואירועים</h1></div></header>
-    <div className="time-primary-actions"><button className="button primary" disabled={!ready} onClick={()=>openEditor()}>יצירת משימה <Plus size={18}/></button><button className="button secondary" disabled={!ready} onClick={()=>{if(view==="tasks"&&filter==="Today")setCalendarDate(today);setCreateEventKey(v=>v+1);}}>יצירת אירוע <Plus size={18}/></button></div>
+    <div className="time-primary-actions">
+      <button className="button primary" disabled={!ready} onClick={()=>openEditor()}>יצירת משימה <Plus size={18}/></button>
+      <button className="button secondary" disabled={!ready} onClick={()=>{if(view==="tasks"&&filter==="Today")setCalendarDate(today);setCreateEventKey(v=>v+1);}}>יצירת אירוע <Plus size={18}/></button>
+      <button type="button" className="button secondary" aria-haspopup="dialog" disabled={!ready} onClick={()=>setManageEventTypesKey(v=>v+1)}>בנק אירועים <CalendarDays size={18} aria-hidden="true"/></button>
+    </div>
     <div className="task-view-switch" role="group" aria-label="תצוגה">
       <button type="button" aria-pressed={view==="calendar"} onClick={()=>setView("calendar")}><CalendarDays size={17}/>לוח שנה</button>
       <button type="button" ref={taskViewButton} aria-pressed={view==="tasks"} onClick={()=>setView("tasks")}><ListChecks size={17}/>משימות <span aria-label="משימות פתוחות להיום">{todayCount}</span></button>
@@ -137,7 +141,6 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
         <details className="task-tools"><summary>אפשרויות</summary><div>
           <select aria-label="סינון לפי חשיבות" value={priority} onChange={e=>setPriority(e.target.value)}><option value="ALL">כל רמות החשיבות</option>{taskPriorities.map(p=><option key={p} value={p}>{copy.priority[p]}</option>)}</select>
           <button type="button" className="button ghost" aria-pressed={selecting} onClick={()=>{setSelecting(!selecting);setSelected(new Set());}}>{selecting?"סיום בחירה":"בחירה מרובה"}</button>
-          <button className="button secondary" disabled={!ready} onClick={()=>setManageEventTypesKey(v=>v+1)}>בנק אירועים <CalendarDays size={18}/></button>
         </div></details>
       </div>
       {selected.size>0&&<div className="bulk-actions"><strong>{selected.size} משימות נבחרו</strong>{filter==="Deleted"?<button className="button secondary" disabled={busy} onClick={()=>void bulk('restore')}><RotateCcw size={16}/>שחזור המשימות</button>:<><select defaultValue="" aria-label="עדכון סטטוס למשימות שנבחרו" onChange={e=>{if(e.target.value)void bulk('status',e.target.value as TaskInput['status']);e.target.value='';}}><option value="">שינוי סטטוס…</option>{taskStatuses.map(status=><option key={status} value={status}>{copy.status[status]}</option>)}</select><button className="button danger" disabled={busy} onClick={()=>void bulk('delete')}>מחיקה <Trash2 size={16}/></button></>}<button className="button ghost" onClick={()=>setSelected(new Set())}>ביטול בחירה</button></div>}<div className="feedback" aria-live="polite">{notice}</div>{error&&!dialog.current?.open&&!deleteDialog.current?.open&&<p className="error-text panel-error">{error}</p>}
