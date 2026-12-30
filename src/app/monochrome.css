@@ -149,7 +149,7 @@ html:has(.workspace[data-appearance="light"]) .work-field :is(input,select,texta
 /* The header and each week use the same grid, even in split-screen. */
 .tasks-workspace [hidden] {display:none!important}
 .tasks-workspace .calendar-grid {
-  --calendar-columns:48px repeat(7,minmax(0,1fr));
+  --calendar-columns:clamp(28px,4.8vw,48px) repeat(7,minmax(0,1fr));
   direction:rtl;
   grid-template-columns:var(--calendar-columns);
   min-width:0;
@@ -300,7 +300,6 @@ body .tasks-workspace .task-row>.row-actions {
 }
 body .tasks-workspace .task-row>.row-actions .icon-button {min-width:44px;min-height:44px}
 @media(max-width:760px) {
-  .tasks-workspace .calendar-grid {--calendar-columns:28px repeat(7,minmax(0,1fr))}
   body .tasks-workspace .day-number {font-size:.8125rem}
   body .tasks-workspace .calendar-item {font-size:.625rem}
 }

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {ChevronLeft,ChevronRight,Plus,Trash2,X} from 'lucide-react';
 import { TimePicker } from '@/components/time-picker';
@@ -42,7 +42,7 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
    setForm(current=>({...current,title:"ערב סרט · "+movieName}));
    window.history.replaceState(null,"","/tasks");
  },[movieName,today]);
- useEffect(()=>{if(createEventKey>0)openEvent(null,selectedDate);},[createEventKey]);
+ useLayoutEffect(()=>{if(createEventKey>0)openEvent(null,selectedDate);},[createEventKey]);
  useEffect(()=>{if(manageEventTypesKey>0)managerDialog.current?.showModal();},[manageEventTypesKey]);
  const weeks=useMemo(()=>{const [year,m]=month.split('-').map(Number),first=new Date(Date.UTC(year,m-1,1)),start=new Date(first);start.setUTCDate(1-first.getUTCDay());const count=Math.ceil((first.getUTCDay()+new Date(Date.UTC(year,m,0)).getUTCDate())/7);return Array.from({length:count},(_,w)=>Array.from({length:7},(_,d)=>{const value=new Date(start);value.setUTCDate(start.getUTCDate()+w*7+d);return value.toISOString().slice(0,10);}));},[month]);
  const firstYear=Number(weeks[0][0].slice(0,4));

@@ -69,6 +69,7 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     await expect(eventBank.getByText(categoryName,{exact:true})).toBeVisible();
     const editCategory=eventBank.locator(".event-type-list article")
       .filter({hasText:categoryName}).getByRole("button",{name:"עריכה",exact:true});
+    await page.setViewportSize({width:320,height:550});
     await editCategory.scrollIntoViewIfNeeded();
     expect(await eventBank.evaluate(dialog=>dialog.scrollTop)).toBeGreaterThan(0);
     await editCategory.click();
@@ -79,12 +80,53 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     await expect(categoryField).toHaveValue(categoryName);
     const updatedCategory="פגישת מעקב במשרד";
     await categoryField.fill(updatedCategory);
-    await eventBank.getByRole("button",{name:"כחול",exact:true}).click();
+    const blue=eventBank.getByRole("button",{name:"כחול",exact:true});
+    await blue.click();
+    for(const [width,height] of [[844,390],[390,844],[667,375],[375,667]]){
+      await page.setViewportSize({width,height});
+      await expect(eventBank).toBeVisible();
+      await expect(categoryField).toHaveValue(updatedCategory);
+      await expect(blue).toHaveAttribute("aria-pressed","true");
+      const layout=await eventBank.evaluate(dialog=>{
+        const bounds=dialog.getBoundingClientRect();
+        const list=dialog.querySelector(".event-type-list")!;
+        return {fits:bounds.top>=0&&bounds.left>=0&&bounds.bottom<=innerHeight+1&&bounds.right<=innerWidth+1,
+          horizontalOverflow:dialog.scrollWidth>dialog.clientWidth+1, listOverflow:getComputedStyle(list).overflowY};
+      });
+      expect(layout).toEqual({fits:true,horizontalOverflow:false,listOverflow:"visible"});
+    }
     await eventBank.getByRole("button",{name:"שמירת שינויים",exact:true}).click();
     await expect(eventBank.locator(".event-type-list").getByText(updatedCategory,{exact:true})).toBeVisible();
     const updated=await db.query('SELECT name, color FROM "EventType" WHERE id=$1',selected);
     expect(updated.rows).toEqual([{name:updatedCategory,color:"#4f7cff"}]);
     await eventBank.getByRole("button",{name:"סגירה",exact:true}).click();
+    await page.getByRole("group",{name:"תצוגה"}).getByRole("button",{name:"לוח שנה",exact:true}).click();
+    await page.getByRole("button",{name:"יצירת אירוע",exact:true}).click();
+    await expect(eventTitle).toHaveValue("");
+    await eventTitle.fill(eventName);
+    await expect(eventTitle).toHaveValue(eventName);
+    for(const [width,height] of [[844,390],[390,844]]){
+      await page.setViewportSize({width,height});
+      await expect(eventTitle).toHaveValue(eventName);
+      const layout=await eventEditor.evaluate(dialog=>{
+        const form=dialog.querySelector("form")!;
+        const bounds=dialog.getBoundingClientRect();
+        return {columns:getComputedStyle(form).gridTemplateColumns.split(" ").length,
+          display:getComputedStyle(form).display,fits:bounds.bottom<=innerHeight+1&&bounds.right<=innerWidth+1,
+          horizontalOverflow:dialog.scrollWidth>dialog.clientWidth+1};
+      });
+      expect(layout).toEqual({columns:2,display:"grid",fits:true,horizontalOverflow:false});
+    }
+    await eventEditor.getByRole("button",{name:"ביטול",exact:true}).click();
+    for(const [width,height] of [[844,390],[390,844]]){
+      await page.setViewportSize({width,height});
+      expect(await calendar.evaluate(grid=>{
+        const header=grid.querySelector(".day-title")!.getBoundingClientRect();
+        const cell=grid.querySelector(".calendar-day")!.getBoundingClientRect();
+        return Math.abs(header.left-cell.left)<1&&Math.abs(header.width-cell.width)<1&&grid.scrollWidth<=grid.clientWidth+1;
+      })).toBe(true);
+    }
+    await page.setViewportSize({width:320,height:740});
 
     const moreButton=bar.getByRole("button",{name:"עוד מודולים והגדרות"});
     const more=page.getByRole("dialog",{name:"עוד",exact:true});

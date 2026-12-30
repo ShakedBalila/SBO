@@ -1,0 +1,60 @@
+.tasks-workspace {
+  min-width: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.tasks-workspace :is(.event-editor-modal, .manager-modal) {
+  --event-dialog-top: max(8px, env(safe-area-inset-top));
+  --event-dialog-bottom: max(8px, env(safe-area-inset-bottom));
+  --event-dialog-left: max(8px, env(safe-area-inset-left));
+  --event-dialog-right: max(8px, env(safe-area-inset-right));
+  inset: var(--event-dialog-top) var(--event-dialog-right) var(--event-dialog-bottom) var(--event-dialog-left) !important;
+  width: min(680px, calc(100% - var(--event-dialog-left) - var(--event-dialog-right))) !important;
+  max-height: calc(100dvh - var(--event-dialog-top) - var(--event-dialog-bottom)) !important;
+  padding: clamp(12px, 3vw, 20px) !important;
+  scroll-padding-block: 12px;
+}
+
+.tasks-workspace .event-editor-modal > form {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.event-editor-modal > form > :is(.form-section-title, .checklist-editor) {
+  grid-column: 1 / -1;
+}
+
+.tasks-workspace .manager-modal .event-type-list {
+  max-height: none;
+  overflow: visible;
+}
+
+.manager-modal .event-type-list article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: clamp(4px, 1.5vw, 10px);
+  padding-inline: 0;
+  text-align: start;
+}
+
+.manager-modal .event-type-list article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.manager-modal .event-type-list article > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.tasks-workspace :is(.event-editor-modal,.manager-modal) .color-wheel-picker {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: clamp(12px, 3vw, 24px);
+}
+
+.tasks-workspace :is(.event-editor-modal,.manager-modal) .color-wheel {
+  width: min(100%, 230px);
+  margin-inline: auto;
+}
