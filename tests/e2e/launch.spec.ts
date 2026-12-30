@@ -67,6 +67,23 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     await page.getByRole("group",{name:"תצוגה"}).getByRole("button",{name:/משימות/}).click();
     await eventBankButton.click();
     await expect(eventBank.getByText(categoryName,{exact:true})).toBeVisible();
+    const editCategory=eventBank.locator(".event-type-list article")
+      .filter({hasText:categoryName}).getByRole("button",{name:"עריכה",exact:true});
+    await editCategory.scrollIntoViewIfNeeded();
+    expect(await eventBank.evaluate(dialog=>dialog.scrollTop)).toBeGreaterThan(0);
+    await editCategory.click();
+    const editHeading=eventBank.getByRole("heading",{name:"עריכת אירוע קבוע",exact:true});
+    await expect(editHeading).toBeFocused();
+    await expect(editHeading).toBeInViewport();
+    const categoryField=eventBank.getByLabel("שם האירוע",{exact:true});
+    await expect(categoryField).toHaveValue(categoryName);
+    const updatedCategory="פגישת מעקב במשרד";
+    await categoryField.fill(updatedCategory);
+    await eventBank.getByRole("button",{name:"כחול",exact:true}).click();
+    await eventBank.getByRole("button",{name:"שמירת שינויים",exact:true}).click();
+    await expect(eventBank.locator(".event-type-list").getByText(updatedCategory,{exact:true})).toBeVisible();
+    const updated=await db.query('SELECT name, color FROM "EventType" WHERE id=$1',selected);
+    expect(updated.rows).toEqual([{name:updatedCategory,color:"#4f7cff"}]);
     await eventBank.getByRole("button",{name:"סגירה",exact:true}).click();
 
     const moreButton=bar.getByRole("button",{name:"עוד מודולים והגדרות"});
