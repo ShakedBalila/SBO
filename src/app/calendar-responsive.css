@@ -4,6 +4,20 @@
   text-size-adjust: 100%;
 }
 
+.calendar-week .calendar-item-title {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.calendar-title-word {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
 .tasks-workspace :is(.event-editor-modal, .manager-modal) {
   --event-dialog-top: max(8px, env(safe-area-inset-top));
   --event-dialog-bottom: max(8px, env(safe-area-inset-bottom));

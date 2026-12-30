@@ -36,7 +36,7 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     }
     await page.setViewportSize({width:320,height:740});
     const categoryName="פגישת מעקב קבועה עם צוות הפרויקט בתל אביב";
-    const eventName="פגישה עם דנה";
+    const eventName="גאסטרולוגיה 11:00";
     const eventBankButton=page.getByRole("button",{name:"בנק אירועים",exact:true});
     const eventBank=page.getByRole("dialog",{name:"בנק אירועים",exact:true});
     const actions=page.locator(".time-primary-actions");
@@ -59,7 +59,26 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     await expect(eventEditor).toBeHidden();
     const saved=await db.query('SELECT title, type FROM "CalendarEvent" WHERE "eventTypeId"=$1',selected);
     expect(saved.rows).toEqual([{title:eventName,type:categoryName}]);
-    await calendar.getByRole("button",{name:eventName,exact:true}).click();
+    const calendarEvent=calendar.getByRole("button",{name:eventName,exact:true});
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:740});
+      const words=calendarEvent.locator(".calendar-title-word");
+      await expect(words).toHaveText(["גאסטרולוגיה","11:00"]);
+      const metrics=await words.evaluateAll(([word,time])=>{
+        const rect=word.getBoundingClientRect();
+        const style=getComputedStyle(word);
+        return {
+          clipped:word.scrollWidth>word.clientWidth,
+          oneLine:rect.height<=parseFloat(style.lineHeight)+1,
+          ellipsis:style.textOverflow==="ellipsis",
+          timeFits:time.scrollWidth<=time.clientWidth,
+          timeOnNextLine:time.getBoundingClientRect().top>rect.top
+        };
+      });
+      expect(metrics).toEqual({clipped:true,oneLine:true,ellipsis:true,timeFits:true,timeOnNextLine:true});
+    }
+    await page.setViewportSize({width:320,height:740});
+    await calendarEvent.click();
     await typeSelect.selectOption("");
     await typeSelect.selectOption({label:categoryName});
     await expect(eventTitle).toHaveValue(eventName);

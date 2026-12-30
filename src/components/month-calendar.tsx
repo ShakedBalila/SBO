@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {Fragment,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {ChevronLeft,ChevronRight,Plus,Trash2,X} from 'lucide-react';
 import { TimePicker } from '@/components/time-picker';
@@ -21,6 +21,11 @@ const weekdays=[{v:0,l:'א׳'},{v:1,l:'ב׳'},{v:2,l:'ג׳'},{v:3,l:'ד׳'},{v:4
 type EventForm={title:string;type:string;date:string;endDate:string|null;time:string|null;endTime:string|null;allDay:boolean;color:string;eventTypeId:string|null;recurrence:string;recurrenceDays:number[];recurrenceUntil:string|null;reminderMinutes:number|null;notes:string;checklist:ChecklistItem[]};
 const emptyEvent=(date:string):EventForm=>({title:'',type:'אירוע',date,endDate:null,time:null,endTime:null,allDay:true,color:'#813a40',eventTypeId:null,recurrence:'NONE',recurrenceDays:[],recurrenceUntil:null,reminderMinutes:null,notes:'',checklist:[]});
 function closeOnBackdrop(event:React.MouseEvent<HTMLDialogElement>){if(event.target===event.currentTarget)event.currentTarget.close();}
+function CalendarTitle({title}:{title:string}){
+ return <bdi className="calendar-item-title">{title.trim().split(/[ \t\r\n]+/).map((word,index)=>
+   <Fragment key={index}>{index>0?' ':null}<span className="calendar-title-word">{word}</span></Fragment>
+ )}</bdi>;
+}
 async function mutate(kind:string,data?:object,id?:string,remove=false){const response=await fetch(`/api/modules/${kind}${id?`/${id}`:''}`,{method:remove?'DELETE':id?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const body=await response.json();if(!response.ok)throw new Error(body.error??'לא ניתן לשמור.');}
 export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedDate,onSelectDate,onWeek,onDayTasks,onTaskClick,createEventKey,manageEventTypesKey,visible}:{movieName?:string;tasks:TaskDTO[];events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;selectedDate:string;onSelectDate:(date:string)=>void;onWeek:(weekStart:string)=>void;onDayTasks:()=>void;onTaskClick:(task:TaskDTO)=>void;createEventKey:number;manageEventTypesKey:number;visible:boolean}){
  const router=useRouter(),eventDialog=useRef<HTMLDialogElement>(null),managerDialog=useRef<HTMLDialogElement>(null);
@@ -118,11 +123,11 @@ export function MonthCalendar({movieName,tasks,events,eventTypes,today,selectedD
        </div>
        <div className="calendar-day-items">
          {items.tasks.map(task=><button key={task.id} type="button" className="calendar-item task-item" onClick={()=>onTaskClick(task)}>
-           <bdi>{task.title}</bdi>
+           <CalendarTitle title={task.title}/>
          </button>)}
          {dailyEvents.map(item=><button key={item.id} type="button" className="calendar-item event-item range-start range-end"
            style={eventChipStyle(String(item.color??'#813a40'))} onClick={()=>openEvent(item)}>
-           <bdi>{String(item.title)}</bdi>
+           <CalendarTitle title={String(item.title)}/>
          </button>)}
        </div>
      </div>;
