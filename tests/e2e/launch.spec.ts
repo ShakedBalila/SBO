@@ -95,13 +95,25 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     const dateChip=(date:string)=>calendar.locator(`[data-date="${date}"] .event-item`).filter({hasText:seriesName});
     await dateChip(cancelDate).click();
     const occurrence=eventEditor.getByRole("region",{name:"מצב המופע"});
+    await expect(occurrence).not.toContainText("11:00");
+    expect(await occurrence.evaluate(section=>{
+      const checklist=section.parentElement?.querySelector(".checklist-editor");
+      const actions=section.parentElement?.querySelector(".modal-actions");
+      return Boolean(checklist&&actions
+        && (checklist.compareDocumentPosition(section)&Node.DOCUMENT_POSITION_FOLLOWING)
+        && (section.compareDocumentPosition(actions)&Node.DOCUMENT_POSITION_FOLLOWING));
+    })).toBe(true);
     await occurrence.getByRole("button",{name:"ביטול המופע",exact:true}).click();
     await expect(occurrence.getByRole("status")).toContainText("המופע בוטל");
     await expect(eventTitle).toHaveValue(seriesName);
     await eventEditor.getByRole("button",{name:"ביטול",exact:true}).click();
     await expect(dateChip(cancelDate)).toHaveAttribute("data-cancelled","true");
-    await expect(dateChip(cancelDate)).toContainText("11:00");
+    await expect(dateChip(cancelDate)).not.toContainText("11:00");
     await expect(dateChip(nextDate)).not.toHaveAttribute("data-cancelled","true");
+    await calendar.locator(`[data-date="${cancelDate}"] .day-number`).click();
+    const cancelledAgenda=page.locator(".date-agenda button").filter({hasText:seriesName});
+    await expect(cancelledAgenda).toContainText("בוטל");
+    await expect(cancelledAgenda).not.toContainText("11:00");
     await page.reload();
     await expect(dateChip(cancelDate)).toHaveAttribute("data-cancelled","true");
     await dateChip(cancelDate).click();
