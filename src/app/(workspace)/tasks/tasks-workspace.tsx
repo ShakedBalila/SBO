@@ -8,6 +8,7 @@ import { Plus, Search, Check, Trash2, X, CheckCheck, CalendarDays, ListChecks, C
 import { TaskDTO, TaskInput, taskStatuses, taskPriorities, recurrences } from "@/lib/tasks";
 import { copy } from "@/lib/copy";
 import { MonthCalendar, sundayWeek, calendarOccurrence } from "@/components/month-calendar";
+import {calendarEventStarts,type CancelledCalendarEvents} from "@/lib/calendar-occurrence";
 import type { ModuleRecord } from "@/lib/modules";
 import { IsraeliDatePicker } from "@/components/israeli-date-picker";
 
@@ -21,7 +22,6 @@ const priorityOrder: Record<TaskDTO["priority"],number> = {URGENT:0,HIGH:1,MEDIU
 const recurrenceLabels: Record<string,string> = { NONE:"ללא חזרתיות", DAILY:"יומי", WEEKLY:"שבועי", MONTHLY:"חודשי", YEARLY:"שנתי", CUSTOM:"מותאם אישית" };
 const days = [{v:0,l:"א׳"},{v:1,l:"ב׳"},{v:2,l:"ג׳"},{v:3,l:"ד׳"},{v:4,l:"ה׳"},{v:5,l:"ו׳"},{v:6,l:"ש׳"}];
 const taskOccurs=(task:TaskDTO,date:string)=>calendarOccurrence(task as unknown as Record<string,unknown>,date).occurs;
-const eventOccurs=(event:ModuleRecord,date:string)=>calendarOccurrence(event,date).occurs;
 function shiftDate(date:string,days:number) {
   const value = new Date(`${date}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate()+days);
@@ -33,7 +33,7 @@ function startOfWeek(date:string) {
 const isOpen = (task:TaskDTO) => task.status!=="DONE" && task.status!=="CANCELLED";
 function closeOnBackdrop(event:React.MouseEvent<HTMLDialogElement>){if(event.target===event.currentTarget)event.currentTarget.close();}
 
-export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiallyOpen, movieName }: { initialTasks:TaskDTO[]; events:ModuleRecord[];eventTypes:ModuleRecord[];today:string;initiallyOpen:boolean;movieName?:string }) {
+export function TasksWorkspace({ initialTasks, events,eventTypes,cancelledEvents,today, initiallyOpen, movieName }: { initialTasks:TaskDTO[]; events:ModuleRecord[];eventTypes:ModuleRecord[];cancelledEvents:CancelledCalendarEvents;today:string;initiallyOpen:boolean;movieName?:string }) {
   const router=useRouter();
   const [selecting,setSelecting]=useState(false);
   const [view,setView]=useState<"calendar"|"tasks">("calendar");
@@ -51,7 +51,9 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
   useEffect(()=>{if(initiallyOpen){openEditor();router.replace("/tasks",{scroll:false});}},[initiallyOpen,router]);
   const selectedWeekDates=Array.from({length:7},(_,index)=>shiftDate(weekStart,index));
   const week=sundayWeek(selectedWeekDates[6]);
-  const weeklyEvents=filter==='Week'?events.filter(event=>selectedWeekDates.some(date=>eventOccurs(event,date))):[];
+  const weeklyEvents=filter==='Week'?events.flatMap(event=>
+    [...new Set(selectedWeekDates.flatMap(date=>calendarEventStarts(event,date)))].map(date=>({event,date}))
+  ):[];
   const activeTasks=useMemo(()=>initialTasks.filter(t=>!t.deletedAt),[initialTasks]);
   const isOverdue=(task:TaskDTO)=>isOpen(task)&&!!task.startDate&&task.recurrence==="NONE"&&(task.endDate??task.startDate)<today;
   const openTasks=activeTasks.filter(isOpen);
@@ -120,7 +122,7 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
       <button type="button" aria-pressed={view==="calendar"} onClick={()=>setView("calendar")}><CalendarDays size={17}/>לוח שנה</button>
       <button type="button" ref={taskViewButton} aria-pressed={view==="tasks"} onClick={()=>setView("tasks")}><ListChecks size={17}/>משימות <span aria-label="משימות פתוחות להיום">{todayCount}</span></button>
     </div>
-    <MonthCalendar movieName={movieName} visible={view==="calendar"} tasks={activeTasks} events={events} eventTypes={eventTypes} today={today} selectedDate={calendarDate} onSelectDate={setCalendarDate} createEventKey={createEventKey} manageEventTypesKey={manageEventTypesKey}
+    <MonthCalendar movieName={movieName} visible={view==="calendar"} tasks={activeTasks} events={events} eventTypes={eventTypes} cancelledEvents={cancelledEvents} today={today} selectedDate={calendarDate} onSelectDate={setCalendarDate} createEventKey={createEventKey} manageEventTypesKey={manageEventTypesKey}
         onWeek={start=>{setWeekStart(start);openTaskView("Week");}}
         onDayTasks={()=>openTaskView(calendarDate===today?"Today":"Day")} onTaskClick={openEditor}/>
     <section className="task-panel" id="task-list" hidden={view!=="tasks"}>
@@ -184,8 +186,8 @@ export function TasksWorkspace({ initialTasks, events,eventTypes,today, initiall
         <h3>{queryText||priority!=="ALL"?"אין משימות שמתאימות לסינון":filter==="Today"?"אין משימות פתוחות להיום":filter==="Overdue"?"אין משימות באיחור":"אין משימות ברשימה הזאת"}</h3>
       </div>}
       {filter==="Week"&&weeklyEvents.length>0&&<div className="weekly-events"><h3>אירועים בשבוע {week}</h3>
-        {weeklyEvents.map(event=><article className="event-item" style={eventChipStyle(String(event.color??"#813a40"))} key={event.id}>
-          <CalendarDays size={16}/><div><strong>{String(event.title)}</strong><small>{dateLabel.format(new Date(String(event.date)))}{event.time?` · ${event.time}`:""} · {String(event.type??"אירוע")}</small></div>
+        {weeklyEvents.map(({event,date})=><article className="event-item" data-cancelled={cancelledEvents[event.id]?.includes(date)||undefined} style={eventChipStyle(String(event.color??"#813a40"))} key={event.id+date}>
+          <CalendarDays size={16}/><div><strong>{String(event.title)}</strong><small>{dateLabel.format(new Date(date))}{event.time?` · ${event.time}`:""} · {String(event.type??"אירוע")}{cancelledEvents[event.id]?.includes(date)?" · בוטל":""}</small></div>
         </article>)}
       </div>}
     </section>

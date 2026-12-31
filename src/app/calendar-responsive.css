@@ -18,6 +18,29 @@
   vertical-align: top;
 }
 
+body .tasks-workspace .event-item[data-cancelled] {
+  background: color-mix(in srgb, var(--event-color) 18%, var(--surface)) !important;
+  color: var(--ink) !important;
+  text-shadow: none;
+}
+
+.calendar-cancelled-label {
+  font-size: .85em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.event-occurrence-status {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.event-occurrence-status p { margin: 0; }
+
 .tasks-workspace :is(.event-editor-modal, .manager-modal) {
   --event-dialog-top: max(8px, env(safe-area-inset-top));
   --event-dialog-bottom: max(8px, env(safe-area-inset-bottom));

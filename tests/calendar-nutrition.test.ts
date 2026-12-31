@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weekEventSegments, calendarOccurrence } from '../src/lib/calendar-occurrence.ts';
+import { weekEventSegments, calendarOccurrence, calendarEventStarts, occurrenceReminderAllowed } from '../src/lib/calendar-occurrence.ts';
 import { nutritionTargets } from '../src/lib/nutrition-targets.ts';
 import { eventInput, goalInput } from '../src/lib/modules.ts';
 import {eventForeground,normalizeEventColor} from '../src/lib/event-colors.ts';
@@ -16,6 +16,24 @@ test('multi-day events form a single weekly bar and overlapping events use separ
   assert.deepEqual(weekEventSegments(events,week).map(({item,start,end,lane})=>({id:item.id,start,end,lane})),[{id:'a',start:0,end:2,lane:0},{id:'b',start:1,end:5,lane:1},{id:'c',start:6,end:6,lane:0}]);
   assert.equal(calendarOccurrence(events[0],'2026-09-16').occurs,false);
   assert.equal(calendarOccurrence({...events[0],recurrence:'WEEKLY'},'2026-09-20').occurs,true);
+});
+test('event status follows the occurrence start through a multi-day event and overlapping recurrences',()=>{
+  const range={date:'2027-01-03',endDate:'2027-01-05'};
+  assert.deepEqual(calendarEventStarts(range,'2027-01-05'),['2027-01-03']);
+  assert.deepEqual(calendarEventStarts(range,'2027-01-06'),[]);
+  const weekly={...range,recurrence:'WEEKLY',recurrenceUntil:'2027-01-10'};
+  assert.deepEqual(calendarEventStarts(weekly,'2027-01-12'),['2027-01-10']);
+  assert.deepEqual(calendarEventStarts(weekly,'2027-01-17'),[]);
+  assert.deepEqual(calendarEventStarts({...range,recurrence:'DAILY'},'2027-01-04'),['2027-01-04','2027-01-03']);
+});
+test('restoring an occurrence only permits reminders scheduled after restoration',()=>{
+  const restoredAt=new Date('2027-01-03T09:00:00Z');
+  assert.equal(occurrenceReminderAllowed(undefined,restoredAt),true);
+  assert.equal(occurrenceReminderAllowed({cancelled:true,restoredAt:null},new Date('2027-01-03T10:00:00Z')),false);
+  const restored={cancelled:false,restoredAt};
+  assert.equal(occurrenceReminderAllowed(restored,new Date('2027-01-03T08:00:00Z')),false);
+  assert.equal(occurrenceReminderAllowed(restored,restoredAt),false);
+  assert.equal(occurrenceReminderAllowed(restored,new Date('2027-01-03T10:00:00Z')),true);
 });
 test('automatic targets require a complete profile and respond to weekly workouts, weight and goal changes',()=>{
   assert.equal(nutritionTargets({age:30}),null);

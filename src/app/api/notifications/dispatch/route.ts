@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { waterReminderDue } from "@/lib/water-reminders";
 import { vehicleReminderDue } from "@/lib/vehicle-reminders";
 import {notificationDiagnosticLocal,notificationIsDue,notificationLocalParts,scheduledNotification,recentNotificationSlots,calendarReminderGraceMs,calendarReminderKey} from '@/lib/notification-schedule';
+import {calendarEventStarts,occurrenceReminderAllowed} from '@/lib/calendar-occurrence';
 
 import {expireFoodPhotoDrafts} from '@/lib/food-photo-maintenance';
 
@@ -40,6 +41,16 @@ export async function POST(request:Request){
         if (!occurs(item,date)) continue;
         const scheduledAt=scheduledNotification({date,time:item.time,timeZone:zone,leadMinutes:item.reminder});
         if (!notificationIsDue(new Date(now),scheduledAt,calendarReminderGraceMs) || suppressed(item.kind,item.id,scheduledAt)) continue;
+        const checkOccurrence=item.kind==='event'?async ()=>{
+          const starts=calendarEventStarts({date:item.start,endDate:item.end,recurrence:item.recurrence,recurrenceDays:item.days,recurrenceUntil:item.until},date);
+          const statuses=await db.calendarEventOccurrence.findMany({
+            where:{eventId:item.id,date:{in:starts.map(start=>new Date(start))}},
+            select:{date:true,cancelled:true,restoredAt:true},
+          });
+          const byDate=new Map(statuses.map(status=>[status.date.toISOString().slice(0,10),status]));
+          return starts.some(start=>occurrenceReminderAllowed(byDate.get(start),scheduledAt));
+        }:undefined;
+        if(checkOccurrence&&!await checkOccurrence())continue;
         const legacyKey=`${item.kind}:${item.id}:${date}`;
         const occurrenceKey=calendarReminderKey(item.kind,item.id,date,scheduledAt);
         // Older deployments used only the event date. Preserve deduplication for
@@ -62,7 +73,7 @@ export async function POST(request:Request){
             timeZone:zone,
             source:item.kind,
             leadMinutes:item.reminder,
-          },false,undefined,calendarReminderGraceMs);
+          },false,undefined,calendarReminderGraceMs,checkOccurrence);
           if (ok) sent++;
         }
       }

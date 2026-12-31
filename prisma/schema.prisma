@@ -450,8 +450,17 @@ model CalendarEvent {
   reminderMinutes Int?
   notes String @default("") @db.VarChar(2000)
   createdAt DateTime @default(now())
+  occurrenceStatuses CalendarEventOccurrence[]
   @@index([userId, date])
   @@index([userId, eventTypeId])
+}
+model CalendarEventOccurrence {
+  eventId String
+  date DateTime @db.Date
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  cancelled Boolean @default(true)
+  restoredAt DateTime?
+  @@id([eventId, date])
 }
 model EventType {
   id String @id @default(cuid())

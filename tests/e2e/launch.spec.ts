@@ -83,6 +83,37 @@ test("mobile launch and round trip through the bottom navigation",async ({page})
     await typeSelect.selectOption({label:categoryName});
     await expect(eventTitle).toHaveValue(eventName);
     await eventEditor.getByRole("button",{name:"ביטול",exact:true}).click();
+    const sampleDays=await calendar.locator(".calendar-week").nth(1).locator(".calendar-day").evaluateAll(days=>days.map(day=>day.getAttribute("data-date")!));
+    const [firstDate,cancelDate,nextDate]=sampleDays;
+    const seriesName="בדיקת אירוע יומי";
+    const creation=await page.request.post("/api/modules/events",{
+      headers:{Origin:"http://localhost:3000"},
+      data:{title:seriesName,date:firstDate,time:"11:00",reminderMinutes:0,recurrence:"DAILY"},
+    });
+    expect(creation.ok()).toBe(true);
+    await page.reload();
+    const dateChip=(date:string)=>calendar.locator(`[data-date="${date}"] .event-item`).filter({hasText:seriesName});
+    await dateChip(cancelDate).click();
+    const occurrence=eventEditor.getByRole("region",{name:"מצב המופע"});
+    await occurrence.getByRole("button",{name:"ביטול המופע",exact:true}).click();
+    await expect(occurrence.getByRole("status")).toContainText("המופע בוטל");
+    await expect(eventTitle).toHaveValue(seriesName);
+    await eventEditor.getByRole("button",{name:"ביטול",exact:true}).click();
+    await expect(dateChip(cancelDate)).toHaveAttribute("data-cancelled","true");
+    await expect(dateChip(cancelDate)).toContainText("11:00");
+    await expect(dateChip(nextDate)).not.toHaveAttribute("data-cancelled","true");
+    await page.reload();
+    await expect(dateChip(cancelDate)).toHaveAttribute("data-cancelled","true");
+    await dateChip(cancelDate).click();
+    await occurrence.getByRole("button",{name:"החזרת המופע לפעיל",exact:true}).click();
+    await expect(occurrence.getByRole("status")).toContainText("המופע חזר להיות פעיל");
+    await eventEditor.getByRole("button",{name:"ביטול",exact:true}).click();
+    await expect(dateChip(cancelDate)).not.toHaveAttribute("data-cancelled","true");
+    const occurrenceRows=await db.query(
+      'SELECT c.date::text, c.cancelled, c."restoredAt" IS NOT NULL AS restored FROM "CalendarEventOccurrence" c JOIN "CalendarEvent" e ON e.id=c."eventId" JOIN "User" u ON u.id=e."userId" WHERE u.email=$1 AND e.title=$2',
+      [email,seriesName],
+    );
+    expect(occurrenceRows.rows).toEqual([{date:cancelDate,cancelled:false,restored:true}]);
     await page.getByRole("group",{name:"תצוגה"}).getByRole("button",{name:/משימות/}).click();
     await eventBankButton.click();
     await expect(eventBank.getByText(categoryName,{exact:true})).toBeVisible();
